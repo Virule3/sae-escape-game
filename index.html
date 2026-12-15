@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La guerre des segments</title>
+<meta name="claude:search" content="Escape game pédagogique en ligne sur la segmentation des marchés, dans un univers de science-fiction spatial. Les joueurs explorent cinq zones d'un vaisseau, résolvent des énigmes de marketing (textes à trous, mots mêlés, lampe torche, persona) et ouvrent des cadenas avant un chrono de 60 minutes. Un maître du jeu holographique donne des indices.">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04060c;--panel:#0b1220;--line:#1d3350;--ink:#e6f1ff;--dim:#8ea6c4;--holo:#56d4ff;--ok:#5dffa8;--red:#ff3b45;--yel:#ffe81f;--yoda:#8dff7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Exo 2",sans-serif;line-height:1.08;margin:0 0 .4em}
+button{font:600 16px Barlow,sans-serif;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 18px;background:var(--holo);color:#001420}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.ghost{background:transparent;color:var(--holo);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{font:16px Barlow,sans-serif;background:#071020;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+.stars{position:fixed;inset:0;z-index:-1;background:
+radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#cfe,transparent),radial-gradient(1.5px 1.5px at 42% 68%,#fff,transparent),radial-gradient(1px 1px at 88% 52%,#fff,transparent),radial-gradient(1px 1px at 22% 82%,#9cf,transparent),radial-gradient(1.5px 1.5px at 58% 36%,#fff,transparent),radial-gradient(1px 1px at 6% 58%,#fff,transparent),radial-gradient(1px 1px at 94% 88%,#fff,transparent),radial-gradient(ellipse at 70% 110%,#0d2244 0,transparent 60%),var(--bg);background-size:420px 420px,380px 380px,520px 520px,300px 300px,460px 460px,350px 350px,410px 410px,330px 330px,100% 100%,100% 100%}
+/* top bar */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(4,6,12,.88);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .zn{flex:1;font:700 15px "Exo 2";color:var(--dim)}
+header .zn b{color:var(--ink);display:block;font-size:17px}
+#clock{font:800 26px "Exo 2";letter-spacing:.04em;color:var(--yel);font-variant-numeric:tabular-nums}
+#clock.low{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+/* intro */
+#intro{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+#intro .ep{color:var(--holo);font:600 18px Barlow}
+#intro h1{font-size:clamp(40px,9vw,84px);font-weight:800;color:var(--yel);text-shadow:0 0 30px rgba(255,232,31,.35)}
+#intro p{max-width:620px;margin:0 auto 1em;color:#cfdcf0;font-size:17px}
+#intro .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#intro input{max-width:320px;margin:8px auto 0;text-align:center}
+/* scene */
+.scene{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 150px)*16/9));margin:0 auto;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.scene img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene.in{animation:enter .9s ease-out}
+@keyframes enter{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+#game::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--room,none) center/cover;filter:blur(28px) brightness(.35);transform:scale(1.1)}
+main{max-width:1600px}
+.spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;color:var(--ink);padding:0;min-height:0}
+.spot i{display:block;width:clamp(34px,6vw,54px);height:clamp(34px,6vw,54px);border-radius:50%;border:2px solid var(--holo);background:radial-gradient(circle,rgba(86,212,255,.55),rgba(86,212,255,.05) 70%);box-shadow:0 0 18px var(--holo);animation:pulse 2s infinite}
+.spot span{font:700 clamp(11px,1.8vw,14px) "Exo 2";background:rgba(0,0,0,.7);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.spot.done i{border-color:var(--ok);background:radial-gradient(circle,rgba(93,255,168,.6),transparent 70%);box-shadow:0 0 14px var(--ok);animation:none}
+.spot.lock i{border-color:var(--yel);background:radial-gradient(circle,rgba(255,232,31,.5),transparent 70%);box-shadow:0 0 18px var(--yel)}
+.spot.off{opacity:.35;pointer-events:none}
+.spot.off i{animation:none}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.tasks button{text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tasks button.done{border-color:var(--ok);color:var(--ok)}
+.tasks button.lockb{border-color:var(--yel);color:var(--yel)}
+.objective{margin:14px 0 0;color:var(--dim)}
+/* modal */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,4,10,.82);display:grid;place-items:center;padding:12px;overflow:auto}
+.modal{width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;background:linear-gradient(180deg,#0d1a2e,#070d18);border:1px solid #2a4a72;border-radius:16px;padding:18px 18px 22px;box-shadow:0 0 50px rgba(86,212,255,.15)}
+.modal.wide{width:min(1000px,100%)}
+.mh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.mh h2{flex:1;font-size:clamp(22px,4vw,30px);color:var(--holo)}
+.x{background:transparent;color:var(--dim);font-size:26px;padding:0 10px}
+.q{background:rgba(86,212,255,.06);border-left:3px solid var(--holo);padding:10px 12px;border-radius:6px;margin:0 0 14px}
+.msg{min-height:1.5em;margin-top:10px;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.ko{color:var(--red)}
+.reward{margin-top:14px;padding:14px;border:1px dashed var(--ok);border-radius:10px;color:var(--ok);font:700 18px "Exo 2"}
+.reward b{font-size:28px;color:var(--yel)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.blank{display:inline-block;width:11em;max-width:100%;margin:0 4px;vertical-align:middle;min-height:40px;padding:6px 8px}
+.sent{margin:0 0 14px}
+.digit{display:inline-block;margin-left:6px;color:var(--yel);font:800 20px "Exo 2"}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px}
+.chk.on{border-color:var(--holo);background:rgba(86,212,255,.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+/* lock */
+.pad{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.pad input{width:auto;max-width:260px;text-align:center;font:800 32px "Exo 2";letter-spacing:.3em;color:var(--yel)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* word search */
+.ws{display:grid;gap:2px;user-select:none;max-width:480px;margin:0 auto;touch-action:manipulation}
+.ws b{aspect-ratio:1;display:grid;place-items:center;font:700 clamp(12px,3.2vw,18px) "Exo 2";background:#08152a;border-radius:4px;cursor:pointer}
+.ws b.sel{background:var(--yel);color:#000}
+.ws b.f{background:rgba(93,255,168,.3);color:#fff}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.found span{padding:4px 10px;border-radius:20px;background:rgba(93,255,168,.15);color:var(--ok);font-weight:600}
+/* torch */
+.dark{position:relative;height:340px;border-radius:12px;overflow:hidden;background:#1c1710;cursor:crosshair;touch-action:none}
+.dark .n{position:absolute;font:600 14px Barlow;color:#3a2f1e;background:#d8c9a6;padding:6px 10px;border-radius:3px;transform:rotate(var(--r));max-width:180px}
+.dark .n.key{background:#efe2bd;color:#1b1206;font-weight:700}
+.dark::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,-200px) var(--y,-200px),transparent 0,transparent 55px,rgba(0,0,0,.985) 85px)}
+/* hidden objects */
+.hroom{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0a0f18}
+.hroom svg{width:100%;height:100%;display:block}
+.hobj{position:absolute;background:none;padding:0;min-height:0;opacity:.7;filter:brightness(.7)}
+.hobj:hover{opacity:1}
+.hobj.got{opacity:1;filter:drop-shadow(0 0 6px var(--ok))}
+.doc{background:#e9e2cf;color:#1d1a12;border-radius:6px;padding:14px;margin-top:12px;font:15px/1.45 "Courier New",monospace}
+.doc h4{margin:0 0 6px;font-family:inherit}
+/* table */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{color:var(--holo)}
+.tog{display:flex;flex-direction:column;gap:4px}
+.tog button{min-height:36px;padding:4px 6px;font-size:13px;background:#0a1628;color:var(--dim);border:1px solid var(--line)}
+.tog button.on{background:var(--holo);color:#001420}
+/* dialog */
+.dlg{display:flex;gap:16px;align-items:flex-start}
+.ava{flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 30px "Exo 2"}
+.ava.luke{background:radial-gradient(circle,#2b6cb0,#0a2040);border:2px solid var(--holo);color:#fff}
+.ava.vador{background:radial-gradient(circle,#3a0a0e,#000);border:2px solid var(--red);color:var(--red);box-shadow:0 0 24px rgba(255,59,69,.5)}
+.ava.yoda{background:radial-gradient(circle,rgba(141,255,122,.45),rgba(20,60,20,.3) 70%);border:2px solid var(--yoda);color:#eaffdf;box-shadow:0 0 28px rgba(141,255,122,.6);animation:holo 3s infinite}
+.ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+@keyframes holo{50%{opacity:.75}}
+.who{font:800 20px "Exo 2";margin-bottom:4px}
+.who.luke{color:var(--holo)}.who.vador{color:var(--red)}.who.yoda{color:var(--yoda)}
+.say{font-size:18px}
+.modal.yodam{border-color:var(--yoda);box-shadow:0 0 50px rgba(141,255,122,.25)}
+.modal.vadm{border-color:var(--red);box-shadow:0 0 60px rgba(255,59,69,.3)}
+#yodaBtn{position:fixed;right:16px;bottom:16px;z-index:25;width:56px;height:56px;border-radius:50%;padding:0;background:radial-gradient(circle,rgba(141,255,122,.5),rgba(10,40,10,.9));border:2px solid var(--yoda);color:#eaffdf;font:800 22px "Exo 2";box-shadow:0 0 18px rgba(141,255,122,.5)}
+/* boss */
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:640px){.slots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.slot{min-height:76px;border:1px dashed var(--line);border-radius:10px;padding:8px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.slot em{font-style:normal;color:var(--yel);font:800 18px "Exo 2"}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.cards button{background:var(--panel);color:var(--ink);border:1px solid var(--holo);text-align:left;font-size:15px}
+.fronts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.front{border:1px solid #4a2030;border-radius:12px;padding:12px;background:rgba(255,59,69,.05)}
+.front h3{color:var(--red);font-size:19px}
+.front p{font-size:15px;color:#cfdcf0;margin:0 0 8px}
+.front label{display:block;font-size:13px;color:var(--dim);margin:8px 0 2px}
+.ships{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0 14px}
+.ship{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.ship b{color:var(--holo);display:block;font-family:"Exo 2"}
+.shield{height:12px;border-radius:6px;background:#200;overflow:hidden;margin:6px 0 12px}
+.shield i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff9a3b);transition:width .5s}
+.lives{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-weight:600}
+.lives i{width:26px;height:26px;border-radius:50%;border:2px solid var(--holo);opacity:.25}
+.lives i.on{opacity:1;background:radial-gradient(circle,rgba(86,212,255,.7),transparent 70%);box-shadow:0 0 10px var(--holo)}
+.saber{height:8px;border-radius:4px;background:#1a0508;overflow:hidden;margin-bottom:12px}
+.saber i{display:block;height:100%;background:var(--red);box-shadow:0 0 12px var(--red);transition:width 1s linear}
+.dq{font-size:19px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.opts button{background:var(--panel);color:var(--ink);border:1px solid var(--line);text-align:left}
+.opts button.good{border-color:var(--ok);background:rgba(93,255,168,.15);opacity:1}
+.opts button.bad{border-color:var(--red);background:rgba(255,59,69,.15);opacity:1}
+#tv{position:fixed;inset:0;z-index:40;background:#000;display:grid;place-items:center}
+#tv video{width:100%;height:100%;object-fit:contain}
+#skipv{position:absolute;right:16px;bottom:16px;background:rgba(0,0,0,.6)}
+.steps{display:flex;align-items:center;gap:6px;margin:0 0 12px;color:var(--dim);font-size:14px;font-weight:600}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.steps i.ok{background:var(--ok)}.steps i.cur{background:var(--holo)}
+.steps span{margin-left:6px}
+.stepbox{margin-top:12px}
+.found span b{font-size:inherit}
+.yq{position:relative;margin-left:86px;min-height:76px;background:#eaf5e4;color:#13210e;border:0;border-radius:16px;padding:12px 14px}
+.yq::before{content:"";position:absolute;left:-90px;top:-6px;width:84px;height:66px;background:url(img/yoda-bust.png) center top/contain no-repeat;filter:drop-shadow(0 0 8px rgba(141,255,122,.45))}
+.yq::after{content:"";position:absolute;left:-10px;top:24px;border:6px solid transparent;border-right:10px solid #eaf5e4;border-left:0}
+.yq b{color:#0b3d0b}
+.bub{position:relative;background:#eaf5e4;color:#13210e;border-radius:16px;padding:12px 16px;margin-top:4px}
+.bub::after{content:"";position:absolute;left:-10px;top:18px;border:6px solid transparent;border-right:10px solid #eaf5e4;border-left:0}
+.ydlg{display:flex;gap:16px;align-items:flex-end}
+.ydlg img{width:min(34%,190px);flex:none;filter:drop-shadow(0 0 14px rgba(141,255,122,.4))}
+.ava.yodac{width:110px;height:auto;border-radius:0;background:none;display:block}
+.ava.yodac img{width:100%;height:auto;object-fit:contain;border-radius:0;filter:drop-shadow(0 0 10px rgba(141,255,122,.45))}
+@media(max-width:480px){.ava.yodac{width:74px}}
+.ydlg .bub{font-size:18px}
+@media(max-width:480px){.yq{margin-left:68px}.yq::before{left:-70px;width:64px;height:50px}}
+.ov.lite{background:linear-gradient(0deg,rgba(0,4,10,.85),rgba(0,4,10,.25) 70%)}
+.modal.dlgm{background:none;border:0;box-shadow:none;width:min(980px,100%);overflow:visible;align-self:end;padding:0 0 8px}
+.scn{display:flex;align-items:flex-end;gap:18px}
+.char{height:min(62vh,460px);width:auto;max-width:42%;object-fit:contain;flex:none;filter:drop-shadow(0 0 18px rgba(0,0,0,.8))}
+.char.yoda{filter:drop-shadow(0 0 16px rgba(141,255,122,.45))}
+.char.vador{height:auto;aspect-ratio:825/499;width:min(60%,600px);max-width:none;margin-right:-60px;filter:drop-shadow(0 0 2px rgba(200,220,255,.55)) drop-shadow(0 0 18px rgba(255,59,69,.45))}
+.ava.yodac.vad{width:150px}
+@media(max-width:480px){.ava.yodac.vad{width:100px}}
+.char.luke{filter:drop-shadow(0 0 16px rgba(86,212,255,.4))}
+.charv{width:110px;height:110px;font-size:40px;flex:none;margin-bottom:20px}
+.talk{flex:1;padding-bottom:20px}
+.talk .who{text-shadow:0 2px 8px #000}
+.bub.luke{background:#e6f3ff;color:#0b1d33}.bub.luke::after{border-right-color:#e6f3ff}
+.bub.vador{background:#3a0a10;color:#ffe3e5;border:1px solid var(--red);box-shadow:0 0 18px rgba(255,59,69,.35)}.bub.vador::after{border-right-color:#3a0a10}
+.say.bub{font-size:18px}
+@media(max-width:600px){.char.vador{width:92%;margin:0}.scn{flex-direction:column;align-items:flex-start;gap:0}.char{height:min(34vh,260px);max-width:70%}.talk{width:100%}.bub::after{display:none}.charv{width:80px;height:80px;margin:0 0 8px}}
+.end{text-align:center;padding:30px 10px}
+.end h1{font-size:clamp(36px,8vw,64px)}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:140px}
+.stats b{display:block;font:800 30px "Exo 2";color:var(--yel)}
+footer{max-width:1100px;margin:24px auto 80px;padding:0 16px;color:#5f7593;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v2 : pénalités, roues, glisser-déposer, boss, mobile ===== */
+.penfx{position:fixed;z-index:60;font:800 22px "Exo 2";color:var(--red);text-shadow:0 0 12px rgba(255,59,69,.8);pointer-events:none;animation:penup 1.4s ease-out forwards}
+@keyframes penup{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+.bub small.cost{display:block;margin-top:8px;font-size:13px;opacity:.75;font-style:italic}
+button.locked,button:disabled{opacity:.5;cursor:not-allowed}
+.pad{flex-wrap:wrap}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(180deg,#050b16,#0d1a2e 50%,#050b16);border:1px solid #2a4a72;border-radius:12px;padding:6px 4px;touch-action:none;user-select:none}
+.wheel button{min-height:0;width:52px;height:38px;padding:0;font-size:16px;background:#0f2440;color:var(--holo);border:1px solid #2a4a72;border-radius:8px}
+.wheel b{display:grid;place-items:center;width:52px;height:58px;font:800 38px "Exo 2";color:var(--yel);text-shadow:0 0 12px rgba(255,232,31,.5);background:#020610;border-radius:8px;box-shadow:inset 0 0 12px rgba(0,0,0,.9)}
+.wheel b.spin{animation:spin .18s ease-out}
+@keyframes spin{0%{transform:translateY(-30%);opacity:.3}100%{transform:none;opacity:1}}
+.pad.open .wheel{border-color:var(--ok);box-shadow:0 0 22px rgba(93,255,168,.5)}
+.pad.open .wheel b{color:var(--ok)}
+.pad.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.dnd{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.dnd .card{align-self:center;max-width:100%;padding:12px 16px;background:#13294a;border:2px solid var(--holo);border-radius:12px;font-weight:700;cursor:grab;touch-action:none;user-select:none;box-shadow:0 0 16px rgba(86,212,255,.3);text-align:center}
+.dnd .card.sel{background:#1c3d6b;box-shadow:0 0 0 3px var(--yel)}
+.dnd .card.drag{position:relative;z-index:80;pointer-events:none;cursor:grabbing;opacity:.92;transform:rotate(-2deg)}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.zone{min-height:64px;display:grid;place-items:center;text-align:center;padding:10px;border:2px dashed #2a4a72;border-radius:12px;background:#08152a;color:var(--ink);font-weight:600;cursor:pointer}
+.zone.over{border-color:var(--yel);background:#1d2a10}
+.zone.got{border-style:solid;border-color:var(--holo);background:#0f2a48;box-shadow:0 0 14px rgba(86,212,255,.35)}
+#snd{min-height:0;padding:6px 10px;font-size:13px}
+#playv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:20px;padding:16px 26px}
+.dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hp{position:relative;flex:1;min-width:160px;height:22px;background:#1a0508;border:1px solid var(--red);border-radius:11px;overflow:hidden}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#7a0010,var(--red));box-shadow:0 0 14px var(--red);transition:width .5s}
+.hp span{position:absolute;inset:0;display:grid;place-items:center;font:800 12px "Exo 2";color:#fff;letter-spacing:.08em}
+.combo{font:800 14px "Exo 2";color:var(--yel)}
+.modal.flash{animation:flash .5s}
+@keyframes flash{0%{box-shadow:0 0 0 rgba(255,255,255,0)}30%{box-shadow:0 0 80px rgba(255,255,255,.7);background:#2a1a24}100%{}}
+.tbl{overflow-x:auto}
+/* harmonie visuelle : même étalonnage pour toutes les pièces */
+.scene img.bg{filter:contrast(1.08) saturate(.88) brightness(.92) sepia(.08) hue-rotate(-6deg)}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(20,40,70,.12),rgba(0,0,0,.18))}
+.scene .spot{z-index:2}
+.char{filter:contrast(1.06) saturate(.9) drop-shadow(0 0 18px rgba(0,0,0,.8))}
+.spot{padding:10px}
+.spot i{width:clamp(44px,7vw,64px);height:clamp(44px,7vw,64px)}
+@media(max-width:600px){
+ .modal{padding:12px 10px 16px}
+ .ws{gap:1px}
+ .ws b{font-size:clamp(11px,3.6vw,16px);border-radius:3px}
+ .tbl table,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+ .tbl thead{display:none}
+ .tbl tr{display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:6px;border:1px solid #2a4a72;border-radius:10px;padding:6px 10px;background:#08152a;text-align:left}
+ .tbl td{display:inline;width:auto;border:0;padding:1px 0;font-size:13px;text-align:left}
+ .tbl td:first-child{width:100%}
+ .spot span{font-size:10px;max-width:96px;white-space:normal;text-align:center;line-height:1.15}
+ .tbl td::before{content:attr(data-l)" : ";color:var(--dim)}
+ .tbl td:first-child::before{content:""}
+ .wheel button{width:44px}.wheel b{width:44px;height:50px;font-size:32px}
+}
+/* cinématique de victoire */
+#vic{position:fixed;inset:0;z-index:90;background:#000;overflow:hidden;animation:vin .5s}
+#vic.out{opacity:0;transition:opacity .6s}
+@keyframes vin{from{opacity:0}}
+#vic .vs1,#vic .vs2{position:absolute;inset:0}
+#vic .vbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.35) blur(2px) saturate(.8)}
+#vic .vl,#vic .vd{position:absolute;bottom:4%;transition:transform 1.1s cubic-bezier(.3,.7,.3,1),opacity 1.4s,filter 1.4s}
+#vic .vl{left:2%;height:min(78vh,92vw);transform:translateX(-60%);filter:drop-shadow(0 0 22px rgba(86,212,255,.55))}
+#vic .vd{right:-4%;width:min(70vw,95vh);transform:translateX(60%) scaleX(-1);filter:drop-shadow(0 0 22px rgba(255,59,69,.6))}
+#vic .go .vl{transform:translateX(8%)}
+#vic .go .vd{transform:translateX(-6%) scaleX(-1)}
+#vic .shk .vl{animation:lk .35s}
+#vic .shk .vd{animation:dk .35s}
+@keyframes lk{40%{translate:6% 0}}
+@keyframes dk{40%{translate:-5% 0}}
+#vic .win .vd{transform:translateX(-4%) translateY(25%) rotate(14deg) scaleX(-1);opacity:0;filter:grayscale(1) brightness(.4) drop-shadow(0 0 0 transparent);transition-duration:2.2s}
+#vic .win .vl{transform:translateX(25%) scale(1.04)}
+#vic .vfl{position:absolute;left:50%;top:46%;z-index:3;width:40vmin;height:40vmin;transform:translate(-50%,-50%) scale(0);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.9) 12%,rgba(160,220,255,.6) 30%,rgba(255,80,90,.35) 50%,transparent 70%);pointer-events:none}
+#vic .vfl.on{animation:clash .45s ease-out}
+#vic .xb{position:absolute;left:50%;top:46%;width:min(46vmin,380px);transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:2;pointer-events:none;overflow:visible}
+#vic .xb line{stroke-width:7;stroke-linecap:round}
+#vic .xb .b1{stroke:#e8f6ff;filter:drop-shadow(0 0 6px #56d4ff) drop-shadow(0 0 14px #56d4ff)}
+#vic .xb .b2{stroke:#ffe8ea;filter:drop-shadow(0 0 6px #ff3b45) drop-shadow(0 0 14px #ff3b45)}
+#vic .xb.on{animation:xb .8s ease-out}
+@keyframes xb{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-12deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes clash{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+#vic .shk{animation:shake .35s}
+#vic .vtx,#vic .vtx2{position:absolute;left:0;right:0;top:7%;text-align:center;font:800 clamp(26px,5vw,52px) "Exo 2";color:var(--yel);text-shadow:0 0 18px rgba(255,232,31,.6);padding:0 12px}
+#vic .vtx:empty{display:none}
+#vic .vtx{animation:vin 1s}
+#vic .vs2{display:grid;place-items:center;background:radial-gradient(circle,#06180f,#000 70%)}
+#vic .vs2.hidden{display:none}
+#vic .vtx2{top:4%;font-size:clamp(18px,3.4vw,32px);color:var(--ok);text-shadow:0 0 14px rgba(93,255,168,.6)}
+#vic .radar{width:min(78vmin,560px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid rgba(93,255,168,.6);box-shadow:0 0 40px rgba(93,255,168,.35),inset 0 0 40px rgba(0,0,0,.8);margin-top:6vh}
+#vic .radar canvas{width:100%;height:100%;display:block}
+#vic .vskip{position:absolute;right:14px;bottom:14px;z-index:2}
+@media(orientation:portrait){#vic .vl{height:min(44vh,90vw);left:-8%;bottom:2%}#vic .vd{width:min(118vw,70vh);right:-28%;bottom:auto;top:12%}#vic .go .vl{transform:translateX(4%)}#vic .go .vd{transform:translateX(-4%) scaleX(-1)}#vic .xb{top:52%!important}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<section id="intro">
+  <div>
+    <div class="ep">Il y a bien longtemps, dans une galaxie lointaine, très lointaine…</div>
+    <h1>La guerre<br>des segments</h1>
+    <p><b>Épisode IV-B.</b> Dark Vador a injecté le virus <b>Mass Market 66</b> dans le serveur central de l'Alliance. Il aspire la base de données clients et efface toute la segmentation.</p>
+    <p>Votre escouade commerciale a <b>60 minutes</b> pour infiltrer son vaisseau, récupérer les données et détruire le virus. Maître Yoda vous guidera si besoin.</p>
+    <input id="team" placeholder="Nom de votre escouade" maxlength="30" aria-label="Nom de votre escouade">
+    <div class="row">
+      <a id="trailer" class="hidden" target="_blank" rel="noopener"><button class="ghost" type="button">Voir la bande-annonce</button></a>
+      <button id="go" type="button">Lancer la mission</button>
+      <button id="resume" class="ghost hidden" type="button">Reprendre la partie</button>
+    </div>
+  </div>
+</section>
+
+<div id="game" class="hidden">
+  <header>
+    <div class="zn"><span id="zstep"></span><b id="zname"></b></div>
+    <button id="snd" class="ghost" type="button">Son : oui</button>
+    <div id="clock" aria-live="off">60:00</div>
+  </header>
+  <main>
+    <div id="scene" class="scene"></div>
+    <p class="objective" id="obj"></p>
+    <div class="tasks" id="tasks"></div>
+  </main>
+  <footer>Projet étudiant (SAE marketing, BUT TC) à usage pédagogique interne. Univers inspiré de Star Wars : les images des personnages et la musique de la bande-annonce appartiennent à leurs ayants droit. Lien à ne pas diffuser publiquement.
+  <span id="testbar"></span></footer>
+  <button id="yodaBtn" type="button" aria-label="Demander un indice à Maître Yoda" title="Un indice ?">?</button>
+</div>
+
+<div id="tv" class="hidden"><video id="vid" src="trailer.mp4" playsinline preload="auto"></video><button id="playv" class="hidden" type="button">▶ Lancer la bande-annonce</button><button id="skipv" class="ghost" type="button">Passer la bande-annonce</button></div>
+<div id="ov" class="ov hidden"><div id="modal" class="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+/* ===== Réglages faciles à modifier ===== */
+const TRAILER_URL = "";      // lien YouTube non répertorié de la bande-annonce
+const YODA_IMG = "";         // image de Yoda (data:image/...), laisser vide = hologramme
+const DURATION = 60*60;      // durée en secondes
+const PENALTY = 60;          // boss final : boucliers détruits = 2 x PENALTY
+const ERR_PEN = 30;          // secondes perdues par erreur
+const HINT_PEN = 30;         // secondes perdues par indice
+
+const $=s=>document.querySelector(s);
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const KEY='gds-v1';
+let S=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ===== sons ===== */
+let AC=null;
+
+/* ===== zones ===== */
+const ZONES=[
+ {name:'Extérieur du vaisseau',scene:'z1',
+  intro:[['luke',"Nous sommes devant le sas d'entrée du vaisseau de Dark Vador. Le panneau de contrôle est verrouillé par un cryptage basé sur les fondements de la segmentation. Décodez les trois phrases pour obtenir le code de la porte et entrer !"]],
+  obj:"Décodez le panneau de contrôle, puis entrez le code à 3 chiffres sur le sas.",
+  spots:[['p1',72,32,'Panneau de contrôle']],
+  lock:{x:44,y:47,label:"Sas d'entrée",code:'428',len:3,q:"Entrez les trois chiffres obtenus, dans l'ordre des phrases.",hint:"Les chiffres des trois phrases, dans l'ordre, tu taperas."}},
+ {name:'Salle de tri des données',scene:'z2',
+  intro:[['luke',"Nous sommes à l'intérieur ! Le virus a mélangé toutes les informations volées sur nos clients : leurs planètes, leurs habitudes d'achat, leurs motivations… Triez tout ça pour déverrouiller l'accès au centre des archives !"]],
+  obj:"Résolvez les 4 terminaux. Le dernier donne les chiffres du cadenas.",
+  spots:[['p2',14,50,'Fiches mélangées'],['p3',72,48,'Message audio'],['p4',50,44,'Grille corrompue'],['p5',50,68,'Objectifs de mission']],
+  lock:{x:89,y:40,label:'Porte des archives',code:'531',len:3,q:"Insérez les 3 numéros des vrais objectifs, dans l'ordre décroissant.",hint:"Du plus grand au plus petit, les numéros des vrais objectifs tu rangeras."}},
+ {name:'Centre des archives',scene:'z3',
+  intro:[['luke',"Bien joué ! Nous voici dans le Centre des Archives de Vador. C'est ici que sont stockées les stratégies commerciales et la clé antivirus qui permettra de neutraliser le programme malveillant. Fouillez la salle !"]],
+  obj:"Fouillez les 3 zones de la salle pour obtenir la clé antivirus.",
+  spots:[['p6',87,60,'Dossiers stratégies'],['p7',9,45,'Coin sombre'],['p8',35,30,'Témoignages clients']],
+  lock:{x:49,y:82,label:'Coffre antivirus',code:'15',len:2,q:"Le code est le nombre de lettres de votre dernière réponse (témoignages clients).",hint:"Compte les lettres du critère trouvé dans les témoignages, tu dois."}},
+ {name:'Centre des données impérial',scene:'z4',
+  intro:[['luke',"Nous sommes dans le Centre des Données Impérial ! Le serveur du virus est juste devant nous. Pour insérer la clé antivirus et récupérer nos fichiers clients, il faut un code à 4 chiffres. Reconstituez le persona effacé et réparez le fichier des planètes !"]],
+  obj:"Chaque énigme donne 2 chiffres. Assemblez-les dans le serveur du virus.",
+  spots:[['p9',17,58,'Dossier holographique'],['p10',86,54,'Fichier des planètes']],
+  lock:{x:50,y:30,label:'Serveur du virus',code:'5729',len:4,q:"Insérez la clé antivirus : les 2 chiffres du persona, puis les 2 chiffres des planètes.",hint:"D'abord le persona, ensuite les planètes. Quatre chiffres, la clé fera."}},
+ {name:'Base rebelle : attaque finale',scene:'z5',
+  intro:[['vador',"Vous avez détruit mon virus, Skywalker, mais vous ne m'échapperez pas ! Ma flotte encercle votre base. Vos données m'appartiendront… à moins que vous ne me battiez en duel. Prouvez-moi que vous maîtrisez vraiment la segmentation !"],['luke',"Équipe, c'est le combat final ! Vador va nous attaquer avec tout ce que nous avons appris. Chaque bonne réponse pare son attaque et lui fait perdre des points de vie : enchaînez les bonnes réponses pour faire des combos ! Nous avons 30 secondes par attaque et seulement 3 boucliers. Quand il sera à terre, il faudra porter le coup final."]],
+  obj:"Boss final : videz la barre de vie de Dark Vador, puis portez le coup final. 30 secondes par attaque, 3 boucliers.",
+  spots:[['boss',50,58,'Affronter Dark Vador']]}
+];
+
+/* ===== énigmes ===== */
+const P={};
+const reward=(t,code)=>`<div class="reward">${t}${code?` <b>${code}</b>`:''}</div>`;
+
+/* ===== musique d'ambiance générée (aucun fichier, libre de droits) ===== */
+const MT=[ // par zone : tempo, accords (notes MIDI), couleur du filtre, percussions
+ {bpm:64,ch:[[50,57,62,65],[46,53,58,62],[48,55,60,64],[45,52,57,61]],cut:1400,dr:0},
+ {bpm:70,ch:[[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,56]],cut:1800,dr:0},
+ {bpm:58,ch:[[47,54,59,62],[43,50,55,59],[45,52,57,60],[42,49,54,58]],cut:1100,dr:0},
+ {bpm:76,ch:[[44,51,56,59],[40,47,52,55],[42,49,54,58],[39,46,51,55]],cut:2000,dr:1},
+ {bpm:92,ch:[[38,45,50,53],[34,41,46,50],[36,43,48,51],[37,44,49,52]],cut:2600,dr:2}];
+let amb=null,sound=true;try{sound=localStorage.getItem('gds-sound')!=='0'}catch(e){}
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function ambient(z){try{ac();
+ if(amb){const o=amb;clearInterval(o.iv);o.g.gain.setTargetAtTime(0,AC.currentTime,.5);setTimeout(()=>{try{o.g.disconnect()}catch(e){}},3500);amb=null}
+ if(!sound||z==null)return;const M=MT[z]||MT[0],g=AC.createGain();g.gain.value=0;g.gain.setTargetAtTime(.09,AC.currentTime,2);g.connect(AC.destination);
+ const dl=AC.createDelay(2),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=60/M.bpm*.75;fb.gain.value=.38;wet.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(g);
+ const beat=60/M.bpm;let next=AC.currentTime+.2,step=0;const st={g,iv:0};
+ const pad=(notes,t,d)=>{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(M.cut*.4,t);lp.frequency.linearRampToValueAtTime(M.cut,t+d*.5);lp.frequency.linearRampToValueAtTime(M.cut*.4,t+d);const pg=AC.createGain();pg.gain.setValueAtTime(0,t);pg.gain.linearRampToValueAtTime(.12,t+d*.3);pg.gain.linearRampToValueAtTime(0,t+d);lp.connect(pg);pg.connect(g);pg.connect(dl);
+  notes.forEach(n=>[-6,6].forEach(dt=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+d+.05)}))};
+ const pluck=(n,t,v)=>{const o=AC.createOscillator(),e=AC.createGain();o.type='triangle';o.frequency.value=mf(n);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0005,t+beat*1.6);o.connect(e);e.connect(g);e.connect(dl);o.start(t);o.stop(t+beat*1.7)};
+ const bass=(n,t,d)=>{const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.value=mf(n-12);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.22,t+.08);e.gain.setTargetAtTime(0,t+d*.7,.3);o.connect(e);e.connect(g);o.start(t);o.stop(t+d+1)};
+ const kick=t=>{const o=AC.createOscillator(),e=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+.18);e.gain.setValueAtTime(.45,t);e.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(e);e.connect(g);o.start(t);o.stop(t+.32)};
+ const hat=t=>{const b=AC.createBuffer(1,AC.sampleRate*.05,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=AC.createBufferSource(),hp=AC.createBiquadFilter(),e=AC.createGain();hp.type='highpass';hp.frequency.value=7000;e.gain.value=.08;s.buffer=b;s.connect(hp);hp.connect(e);e.connect(g);s.start(t)};
+ const ARP=[0,2,1,3,2,1,3,2];
+ const sched=()=>{while(next<AC.currentTime+.6){const bar=Math.floor(step/8)%M.ch.length,c=M.ch[bar],s=step%8;
+  if(s===0){pad(c,next,beat*8);bass(c[0],next,beat*8)}
+  if(s%2===0||M.dr)pluck(c[ARP[s]]+12,next,s===0?.07:.045);
+  if(M.dr===1&&s%4===0)kick(next);if(M.dr===2){if(s%2===0)kick(next);hat(next+beat/2)}
+  next+=beat/2;step++}};
+ sched();st.iv=setInterval(sched,150);amb=st}catch(e){}}
+/* ===== effets sonores ===== */
+function tone(type,f1,f2,t0,d,v,dest){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);e.gain.setValueAtTime(v,t0);e.gain.exponentialRampToValueAtTime(.0008,t0+d);o.connect(e);e.connect(dest||AC.destination);o.start(t0);o.stop(t0+d+.02)}
+function noise(t0,d,v,ftype,f1,f2){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),e=AC.createGain();s.buffer=b;fl.type=ftype;fl.Q.value=4;fl.frequency.setValueAtTime(f1,t0);fl.frequency.exponentialRampToValueAtTime(f2,t0+d);e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(v,t0+d*.3);e.gain.linearRampToValueAtTime(0,t0+d);s.connect(fl);fl.connect(e);e.connect(AC.destination);s.start(t0)}
+function sfx(k){if(!sound)return;try{ac();const t=AC.currentTime+.01;
+ if(k==='open'){noise(t,.35,.12,'bandpass',400,3500);tone('sine',880,1320,t+.05,.12,.06);tone('sine',1320,1760,t+.16,.12,.05)}
+ else if(k==='hint'){[72,76,79,84,88,91].forEach((n,i)=>tone('sine',mf(n),0,t+i*.07,.9,.045));tone('triangle',mf(60),0,t,1.4,.05)}
+ else if(k==='ok'){[72,79].forEach((n,i)=>tone('triangle',mf(n),0,t+i*.09,.35,.09))}
+ else if(k==='solve'){[60,64,67,72].forEach((n,i)=>tone('triangle',mf(n),0,t+i*.11,.5,.09));[72,76,79].forEach(n=>tone('sine',mf(n+12),0,t+.46,1.2,.035));noise(t+.4,.6,.05,'highpass',6000,12000)}
+ else if(k==='ko'){tone('square',220,110,t,.22,.05);tone('square',165,70,t+.2,.35,.05);noise(t,.3,.06,'lowpass',600,200)}
+ else if(k==='click'){tone('sine',1250,700,t,.06,.05);tone('square',2400,0,t,.015,.012)}
+ else if(k==='tick'){tone('square',1800,0,t,.04,.03)}}catch(e){}}
+function beep(ok){sfx(ok?'ok':'ko')}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,label,.zone,.card,.spot,.ws b,.hobj,a,input[type=radio],select'))sfx('click')},true);
+function soundBtn(){const b=$('#snd');if(b){b.textContent=sound?'Son : oui':'Son : non';b.setAttribute('aria-pressed',sound)}}
+/* ===== pénalités ===== */
+function pen(sec){S.pen=(S.pen||0)+sec;save();tick();const c=$('#clock');const f=document.createElement('span');f.className='penfx';f.textContent='−'+sec+' s';c.parentNode.append(f);setTimeout(()=>f.remove(),1500)}
+function lockBtn(btn,sec){if(!btn)return;btn.disabled=true;const t=btn.textContent;let n=sec;btn.textContent=`Système verrouillé (${n})`;const iv=setInterval(()=>{n--;if(n<=0||!btn.isConnected){clearInterval(iv);btn.disabled=false;btn.textContent=t}else btn.textContent=`Système verrouillé (${n})`},1000)}
+/* ===== glisser-déposer (souris + tactile) ===== */
+function dnd(b){const card=b.querySelector('.card'),zones=[...b.querySelectorAll('.zone')];let sel=false,drag=null,x0=0,y0=0;
+ const place=z=>{zones.forEach(q=>q.classList.remove('got'));z.classList.add('got');z.appendChild(card);card.classList.remove('sel');card.style.transform='';sel=false;tickSnd()};
+ card.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;drag={moved:false};card.setPointerCapture(e.pointerId)});
+ card.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)drag.moved=true;if(drag.moved){card.classList.add('drag');card.style.transform=`translate(${dx}px,${dy}px)`;zones.forEach(z=>{const r=z.getBoundingClientRect();z.classList.toggle('over',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)})}});
+ card.addEventListener('pointerup',e=>{if(!drag)return;card.classList.remove('drag');const moved=drag.moved;drag=null;const z=zones.find(z=>z.classList.contains('over'));zones.forEach(z=>z.classList.remove('over'));
+  if(moved){card.style.transform='';if(z)place(z)}else{sel=!sel;card.classList.toggle('sel',sel)}});
+ zones.forEach(z=>z.onclick=e=>{if(e.target===card)return;if(sel||!card.closest('.zone'))place(z)});
+ card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){sel=true;card.classList.add('sel')}}}
+/* ===== moteur d'étapes : une question à la fois ===== */
+const opt=(name,list)=>`<div>${list.map(o=>`<label class="chk"><input type="radio" name="${name}" value="${String(o).replace(/"/g,'&quot;')}"> <span>${o}</span></label>`).join('')}</div>`;
+const picked=(b,name)=>(b.querySelector(`input[name="${name}"]:checked`)||{}).value||'';
+function stepper(b,id,steps,o){S.st=S.st||{};let i=S.solved[id]?steps.length:(S.st[id]||0);
+ const draw=()=>{const prog=`<div class="steps">${steps.map((_,k)=>`<i class="${k<i?'ok':k===i?'cur':''}"></i>`).join('')}<span>${i<steps.length?`Étape ${i+1} sur ${steps.length}`:'Terminé'}</span></div>`;
+  const recap=o.recap?o.recap(i):'';
+  if(i>=steps.length){b.innerHTML=o.intro+prog+recap+(o.done?o.done():'');o.after&&o.after(b);return}
+  const st=steps[i];b.innerHTML=o.intro+prog+recap+`<div class="stepbox">${st.html}</div><div class="row"><button id="v">${st.btn||'Valider'}</button></div><div class="msg" id="m"></div>`;
+  st.init&&st.init(b);o.after&&o.after(b);
+  b.querySelectorAll('.chk input[type=radio]').forEach(r=>r.onchange=()=>b.querySelectorAll('.chk').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked)));
+  const go=()=>{const m=b.querySelector('#m');if(st.check(b)){beep(true);i++;S.st[id]=i;save();if(i>=steps.length)solve(id);draw()}else{m.className='msg ko';m.textContent=(st.ko||"Ce n'est pas ça. Réessayez.")+` (−${ERR_PEN} s)`;beep(false);pen(ERR_PEN);lockBtn(b.querySelector('#v'),4)}};st.go=go;
+  b.querySelector('#v').onclick=go;const inp=b.querySelector('.stepbox input:not([type=radio])');if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')go()}}};
+ draw()}
+
+P.p1={title:'Panneau de contrôle',stepHint:true,hints:[["Un segment, à l'intérieur, tous ses membres se ressemblent. Hmm.", "Contraire d'hétérogène, le mot sera."], ["Ce qui décrit un produit, ses traits, cherche.", "De « caractère », le mot proviendra."], ["Ce que le client cherche à satisfaire, c'est.", "Une sensation de manque, la définition sera."]],
+ render(b){const L=[["L'Alliance rebelle est amenée à découper la demande en sous-ensembles","appelés des segments de marché.","homogenes",4,"homogènes"],["Les segments de marché sont des produits ayant des","semblables d'utilisation ou de technologie.","caracteristiques",2,"caractéristiques"],["Il est nécessaire de segmenter la galaxie afin de pouvoir répondre au mieux aux","des consommateurs.","besoins",8,"besoins"]];
+  stepper(b,'p1',L.map((l,i)=>({html:`<p class="sent">« ${l[0]} <input class="blank" id="a" aria-label="mot manquant" autocomplete="off"> ${l[1]} »</p>`,check:b=>norm(b.querySelector('#a').value)===l[2],ko:'Mot incorrect.'})),
+   {intro:`<p class="q yq">Complétez les phrases pour accéder à la base des forces obscures. Chaque bonne réponse révèle un chiffre : notez-les pour ouvrir la porte.</p>`,
+    recap:i=>i?`<div class="found">${L.slice(0,i).map(l=>`<span>${l[4]} → <b style="color:var(--yel)">${l[3]}</b></span>`).join('')}</div>`:'',
+    done:()=>`<p class="msg ok">Cryptage brisé ! Notez les trois chiffres pour le sas.</p>`})}};
+
+const sel=(id,opts,val='')=>`<select id="${id}"><option value="">Choisir…</option>${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+function matchPuzzle(id,intro,pairs,opts,okText){return{stepHint:true,render(b){
+  stepper(b,id,pairs.map(p=>({html:`<p class="dq" style="margin-bottom:8px">Glissez la carte vers la bonne case (ou touchez la carte, puis la case).</p><div class="dnd"><div class="card" tabindex="0">${p[0]}</div><div class="zones">${opts.map(o=>`<div class="zone" data-v="${o.replace(/"/g,'&quot;')}">${o}</div>`).join('')}</div></div>`,
+    btn:'Valider la liaison',check:b=>(b.querySelector('.zone.got')||{}).dataset?.v===p[1],ko:'Mauvaise liaison.',init:b=>dnd(b)})),
+   {intro:`<p class="q yq">${intro}</p>`,recap:i=>i?`<div class="found">${pairs.slice(0,i).map(p=>`<span>${p[0].startsWith('Fiche')?p[0].split(' :')[0]:p[0].split(' ')[0]} → ${p[1]}</span>`).join('')}</div>`:'',done:()=>`<p class="msg ok">${okText}</p>`})}}}
+
+P.p2=Object.assign({title:'Fiches mélangées',stepHint:true,hints:[["Une donnée objective et mesurable, l'âge est.", "Avec le sexe et le revenu, dans le critère le plus utilisé l'âge se range."], ["Comment le client achète, regarde. Pas qui il est.", "À la relation qu'a un client avec un produit, la fréquence d'achat s'attache."], ["Ce qui se passe dans la tête du client, cela concerne.", "Approche qualitative : activités, intérêts, opinions. Hmm."], ["Une période de naissance, des références communes…", "Z, Y, X, boomers… un critère à part entière, dans ton cours ils forment."]]},
+ matchPuzzle('p2',"Les informations sur les habitants, leurs planètes, leurs habitudes d'achat et leurs motivations ont été mélangées. Reliez chaque fiche à son critère de segmentation.",[["Fiche A : âge du client","Socio-démographique"],["Fiche B : fréquence d'achat des vaisseaux","Comportemental"],["Fiche C : style de vie et valeurs du client","Psychographique"],["Fiche D : génération Z","Génération"]],["Génération","Comportemental","Socio-démographique","Psychographique"],"Données triées !"));
+
+P.p3={title:'Message audio intercepté',hints:["Un segment, des gens qui se ressemblent il réunit.", "Clairs et détaillés, les profils cohérents seront.", "Tout le monde à la fois… une cible précise, cela n'est pas."],
+ render(b){const PR=[['A',"Famille de quatre personnes, budget limité, recherche un vaisseau spacieux.",1],['B',"Collectionneur fortuné, passionné de modèles rares et anciens.",1],['C',"Tous les habitants de la galaxie.",0],['D',"Jeune pilote, budget moyen, recherche un vaisseau facile à conduire.",1]];
+  const txt="Message intercepté. Quatre profils de cibles ont été détectés. "+PR.map(p=>`Profil ${p[0]} : ${p[1]}`).join(' ')+" Fin du message.";
+  stepper(b,'p3',PR.map(p=>({html:`<p class="dq">Profil ${p[0]} : est-il cohérent pour une segmentation ?</p>${opt('r',['Cohérent','Pas cohérent'])}`,check:b=>picked(b,'r')===(p[2]?'Cohérent':'Pas cohérent'),ko:'Analyse incorrecte. Réécoutez le message.'})),
+   {intro:`<p class="q yq">Un message audio contient 4 profils de cibles. Écoutez-le, puis dites pour chaque profil s'il est cohérent pour une segmentation.</p><div class="row" style="margin-top:0"><button id="play">▶ Écouter le message</button><button class="ghost" id="tr">Afficher la transcription</button></div><div id="txt" class="doc hidden">${PR.map(p=>`<p><b>Profil ${p[0]}</b> : ${p[1]}</p>`).join('')}</div>`,
+    recap:i=>i?`<div class="found">${PR.slice(0,i).map(p=>`<span>${p[0]} : ${p[2]?'cohérent':'pas cohérent'}</span>`).join('')}</div>`:'',
+    done:()=>`<p class="msg ok">Cibles identifiées : A, B et D.</p>`,
+    after:b=>{b.querySelector('#play').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.95;u.pitch=.8;speechSynthesis.speak(u)}catch(e){b.querySelector('#txt').classList.remove('hidden')}};b.querySelector('#tr').onclick=()=>b.querySelector('#txt').classList.toggle('hidden')}})}};
+
+/* mots mêlés */
+const WORDS=['MESURABLE','ACCESSIBLE','SUBSTANTIEL','DIFFERENTIEL','EXPLOITABLE','PERTINENT'];
+const WS=(()=>{const N=12;let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let tries=0;tries<500;tries++){const g=Array(N*N).fill('');const pos={};let ok=true;
+  for(const w of [...WORDS].sort((a,b)=>b.length-a.length)){let placed=false;
+   for(let t=0;t<400&&!placed;t++){const d=[[0,1],[1,0],[1,1],[-1,1]][Math.floor(r()*4)];const r0=Math.floor(r()*N),c0=Math.floor(r()*N);const re=r0+d[0]*(w.length-1),ce=c0+d[1]*(w.length-1);if(re<0||re>=N||ce<0||ce>=N)continue;
+    let fit=true;for(let k=0;k<w.length;k++){const cell=g[(r0+d[0]*k)*N+c0+d[1]*k];if(cell&&cell!==w[k]){fit=false;break}}
+    if(!fit)continue;const cells=[];for(let k=0;k<w.length;k++){const i=(r0+d[0]*k)*N+c0+d[1]*k;g[i]=w[k];cells.push(i)}pos[w]=cells;placed=true}
+   if(!placed){ok=false;break}}
+  if(ok){const A='ABCDEFGHIJKLMNOPRSTUV';for(let i=0;i<N*N;i++)if(!g[i])g[i]=A[Math.floor(r()*A.length)];return{N,g,pos}}}})();
+P.p4={title:'Grille corrompue',hints:["Six conditions, la grille cache. Dans tous les sens, regarde : lignes, colonnes, diagonales.", "Pouvoir mesurer le segment, pouvoir l'atteindre, pouvoir l'exploiter… des adjectifs, ce sont.", "Assez grand pour être rentable, différent des autres, utile à l'entreprise : les trois derniers, ils décrivent."],
+ render(b,done){const {N,g,pos}=WS;const found=new Set(done?WORDS:[]);let first=null;
+  b.innerHTML=`<p class="q yq">Retrouvez dans la grille les conditions d'une segmentation efficace pour que l'Alliance récupère ses données. Glissez de la première à la dernière lettre d'un mot (ou touchez l'une puis l'autre).</p><div class="ws" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${g.map((c,i)=>`<b data-i="${i}">${c}</b>`).join('')}</div><div class="found" id="fd"></div><div class="msg" id="m"></div>`;
+  const paint=()=>{b.querySelectorAll('.ws b').forEach(e=>e.classList.remove('f'));found.forEach(w=>pos[w].forEach(i=>b.querySelector(`[data-i="${i}"]`).classList.add('f')));b.querySelector('#fd').innerHTML=`<span style="background:none;color:var(--dim)">${found.size}/6 conditions</span>`+[...found].map(w=>`<span>${w}</span>`).join('')};paint();
+  const wsEl=b.querySelector('.ws');let dn=null,drug=false;
+  wsEl.onpointerdown=e=>{const t=e.target.closest('b');if(!t)return;dn=+t.dataset.i;drug=false;try{wsEl.releasePointerCapture(e.pointerId)}catch(_){}};
+  wsEl.onpointermove=e=>{if(dn===null)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ws b');if(t&&+t.dataset.i!==dn)drug=true};
+  wsEl.onpointerup=e=>{if(dn===null)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ws b');const a=dn;dn=null;if(drug&&t&&+t.dataset.i!==a){first=a;wsEl.dataset.skip='1';pick(+t.dataset.i)}};
+  wsEl.style.touchAction='none';
+  wsEl.onclick=e=>{if(wsEl.dataset.skip){delete wsEl.dataset.skip;return}const t=e.target.closest('b');if(!t)return;pick(+t.dataset.i)};
+  const pick=i=>{const t=b.querySelector(`[data-i="${i}"]`);
+   if(first===null){first=i;t.classList.add('sel');return}
+   b.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+   const hit=WORDS.find(w=>{const c=pos[w];return (c[0]===first&&c[c.length-1]===i)||(c[0]===i&&c[c.length-1]===first)});first=null;
+   const m=b.querySelector('#m');if(hit&&!found.has(hit)){found.add(hit);beep(true);paint();if(found.size===6){m.className='msg ok';m.textContent='Les 6 conditions sont restaurées !';solve('p4')}}else if(!hit){m.className='msg ko';m.textContent='Rien ici…';setTimeout(()=>m.textContent='',900)}}}};
+
+P.p5={title:'Objectifs de mission',stepHint:true,hints:[["Le but de segmenter, rappelle-toi : mieux répondre aux besoins.", "Chaque planète, ses propres besoins elle a. Hmm."], ["Une offre unique pour tous… segmenter, est-ce ?", "Le même produit pour tous, l'inverse de la segmentation c'est."], ["Bien dépenser son budget, utile c'est ?", "Viser les bons acheteurs, moins gaspiller on fait."], ["Les différences entre clients : la segmentation les ignore, ou les cherche ?", "BtoB et BtoC, des critères différents ton cours leur donne."], ["Des clients que personne ne sert encore… intéressant, hmm ?", "Des marchés inexploités, une opportunité ils sont."]],
+ render(b){const O=[["Adapter nos vaisseaux aux besoins spécifiques de chaque planète",1],["Vendre exactement le même vaisseau à toute la galaxie pour réduire les coûts",0],["Optimiser le budget publicitaire de l'Alliance en ciblant les bons acheteurs",1],["Ignorer les différences entre les clients en BtoB et en BtoC",0],["Détecter de nouveaux marchés inexploités par l'Empire",1]];
+  stepper(b,'p5',O.map((o,i)=>({html:`<p class="dq"><b>${i+1}.</b> ${o[0]}</p>${opt('r',['Vrai objectif','Faux objectif'])}`,check:b=>picked(b,'r')===(o[1]?'Vrai objectif':'Faux objectif'),ko:'Non. Relisez bien cet objectif.'})),
+   {intro:`<p class="q yq">Vrai ou faux : ces objectifs sont-ils de vrais objectifs de la segmentation de l'Alliance ? Notez bien les numéros des vrais !</p>`,
+    recap:i=>i?`<div class="found">${O.slice(0,i).map((o,k)=>`<span>${k+1} : ${o[1]?'vrai':'faux'}</span>`).join('')}</div>`:'',
+    done:()=>`<p class="msg ok">Objectifs confirmés : les vrais sont <b>1, 3 et 5</b>. Ces numéros ouvrent la porte des archives…</p>`})}};
+
+P.p6=Object.assign({title:'Dossiers stratégies',stepHint:true,hints:[["Une seule offre, pour tous… les critères, les compte-t-on ?", "Moins coûteuse elle est, car aucune différence elle ne fait."], ["Une base commune, que chacun ajuste. Hmm.", "Personnaliser en masse, ton cours appelle cela."], ["Plusieurs cibles, plusieurs offres. Coûteux, mais précis.", "Répondre aux attentes de chaque cible, elle fait."], ["Un seul segment, petit souvent il est.", "Se concentrer, cette stratégie fait. « Concentrée », on l'appelle aussi."]]},
+ matchPuzzle('p6',"Les différentes stratégies de segmentation ont été retrouvées, mais elles sont toutes mélangées. Reliez chaque définition à la bonne stratégie.",[["a) Proposer une offre globale à tous les segments du marché","Stratégie indifférenciée"],["b) Proposer une offre globale, mais adaptée à différentes cibles","Stratégie adaptée"],["c) Choisir plusieurs cibles et proposer à chacune une offre spécifique","Stratégie différenciée"],["d) Cibler un seul segment du marché et lui proposer une offre exclusive","Stratégie de niche"]],["Stratégie adaptée","Stratégie de niche","Stratégie différenciée","Stratégie indifférenciée"],"Stratégies reclassées !"));
+
+P.p7={title:'Coin sombre',hints:["Avec la lampe, partout tu chercheras. Les coins, surtout.", "Le papier le plus clair, celui qu'il te faut. À droite, regarde.", "Plusieurs cibles, une offre pour chacune… le nom de cette stratégie, dans ton cours il est."],
+ render(b,done){const notes=[["Inventaire : 42 droïdes",8,10,-4],["Rapport : flotte en maintenance",58,6,3],["Stratégie de pénétration ? Rejetée.",30,38,-2],["Note : refaire le plan de la base",68,44,5],["Ration du midi",10,72,6],["Le marketing de masse, ça suffit. — Vador",40,78,-3],["Recettes de la cantine",76,80,2]];
+  b.innerHTML=`<p class="q yq">Il fait trop sombre ! Explorez la pièce avec la torche (déplacez la souris ou le doigt) pour retrouver le papier qui indique la stratégie marketing la plus adaptée pour l'Alliance.</p><div class="dark" id="dk">${notes.map(n=>`<div class="n" style="left:${n[1]}%;top:${n[2]}%;--r:${n[3]}deg">${n[0]}</div>`).join('')}<div class="n key" style="right:3%;top:52%;--r:-6deg">Pour l'Alliance : plusieurs cibles, une offre pour chacune.<br>→ LE MARKETING DIFFÉRENCIÉ</div></div><div class="grid2" style="margin-top:12px"><input id="a" placeholder="La stratégie indiquée…" autocomplete="off" value="${done?'Le marketing différencié':''}"><button id="v">Valider</button></div><div class="msg" id="m"></div>`;
+  const dk=b.querySelector('#dk');const mv=e=>{const r=dk.getBoundingClientRect();const p=e.touches?e.touches[0]:e;dk.style.setProperty('--x',(p.clientX-r.left)+'px');dk.style.setProperty('--y',(p.clientY-r.top)+'px')};
+  dk.addEventListener('pointermove',mv);dk.addEventListener('pointerdown',mv);dk.addEventListener('touchmove',e=>{mv(e);e.preventDefault()},{passive:false});
+  b.querySelector('#v').onclick=()=>{const m=b.querySelector('#m');if(norm(b.querySelector('#a').value).includes('differenci')){m.className='msg ok';m.textContent='Message retrouvé : le marketing différencié.';solve('p7')}else{m.className='msg ko';m.textContent=`Ce n'est pas ce qu'indique le papier. (−${ERR_PEN} s)`;beep(false);pen(ERR_PEN)}}}};
+
+P.p8={title:'Témoignages clients',hints:["Ni l'âge, ni le revenu, ni la fréquence d'achat. Ce qu'ils disent d'eux-mêmes, écoute.", "Goûts, valeurs, mode de vie… une approche qualitative, ce critère est.", "En un seul mot, sans tiret, l'écrire tu dois."],
+ render(b,done){b.innerHTML=`<p class="q yq">Les Rebelles trouvent des témoignages de clients enregistrés par les impériaux. Retrouvez le critère de segmentation qui permet de classer ces clients.</p><div class="doc"><p>« Je veux un vaisseau qui reflète mon goût pour le luxe. »</p><p>« Je préfère les produits respectueux de l'environnement. »</p><p>« Je suis passionné par les technologies de pointe. »</p><p>« Je recherche un vaisseau qui correspond à mon mode de vie aventurier. »</p></div><div class="grid2" style="margin-top:12px"><input id="a" placeholder="Critère…" autocomplete="off" value="${done?'Psychographique':''}"><button id="v">Valider</button></div><div class="msg" id="m"></div>`;
+  b.querySelector('#v').onclick=()=>{const m=b.querySelector('#m');if(norm(b.querySelector('#a').value)==='psychographique'){m.className='msg ok';m.textContent='Critère psychographique ! Gardez bien ce mot en tête…';solve('p8')}else{m.className='msg ko';m.textContent=`Critère incorrect. (−${ERR_PEN} s)`;beep(false);pen(ERR_PEN)}}}};
+
+P.p9={title:'Le persona perdu',stepHint:true,hints:[["Fouiller la pièce, tu dois. Deux objets, cachés ils sont.", "Au sol, près du bas. Et sur l'étagère, tout en haut à gauche, regarde."], ["Un document d'achat, le nom du client il porte.", "Sur la facture, le client tu liras."], ["Où l'a-t-on livré ?", "Sur la facture, la planète de livraison tu liras."], ["Ce qu'il désire, son journal raconte.", "Dans le journal, « je rêve de… », cherche."], ["Ce qui l'empêche d'acheter, un frein c'est.", "Dans le journal, après « Mais… », regarde."]],
+ render(b){S.got=S.got||[];const got=new Set(S.got);
+  const BES=["Un petit vaisseau bon marché pour voyager seul","Un grand vaisseau sophistiqué et innovant pour voyager en famille","Un vaisseau militaire pour défendre sa planète","Un vaisseau de collection rare et ancien"];
+  const FRE=["N'aime pas la technologie","Habite trop loin des concessionnaires","A déjà un vaisseau et les nouveaux vaisseaux sont chers","Ne sait pas piloter"];
+  const room=`<div class="hroom"><img src="img/persona.jpg" alt="Pièce encombrée" style="width:100%;height:100%;object-fit:cover;display:block">
+   <button class="hobj" data-o="f" style="left:39%;top:86%;width:3.2%;transform:rotate(-18deg)" aria-label="objet caché"><svg viewBox="0 0 40 50"><rect x="2" y="2" width="36" height="46" fill="#cfc6ae"/><line x1="8" y1="12" x2="32" y2="12" stroke="#555"/><line x1="8" y1="20" x2="30" y2="20" stroke="#555"/><line x1="8" y1="28" x2="26" y2="28" stroke="#555"/></svg></button>
+   <button class="hobj" data-o="j" style="left:20%;top:17%;width:3.4%" aria-label="objet caché"><svg viewBox="0 0 40 30"><rect x="2" y="2" width="36" height="26" rx="3" fill="#5b3a22"/><rect x="18" y="2" width="3" height="26" fill="#2b1a0e"/></svg></button></div><div id="docs"></div>`;
+  const docs=b=>{const d=b.querySelector('#docs');if(!d)return;b.querySelectorAll('.hobj').forEach(o=>o.classList.toggle('got',got.has(o.dataset.o)));d.innerHTML=(got.has('f')?`<div class="doc"><h4>FACTURE N° 66-1138</h4>Client : <b>Jiru</b><br>Planète de livraison : <b>Naboo</b><br>Article : révision moteur hyperpropulseur — 1 200 crédits</div>`:'')+(got.has('j')?`<div class="doc"><h4>JOURNAL DE BORD</h4>« Je rêve d'<b>un grand vaisseau sophistiqué et innovant qui me permettra de voyager avec ma famille</b>… Mais <b>j'ai déjà un vaisseau, et les nouveaux vaisseaux sont chers</b>. »</div>`:'')};
+  const F=[['Nom',S.solved.p9?'Jiru':''],['Planète',''],['Besoins',''],['Freins','']];
+  stepper(b,'p9',[
+   {html:`<p class="dq">Fouillez la salle : 2 objets sont cachés. Touchez-les pour les examiner.</p>`,btn:"J'ai trouvé les indices",check:()=>got.size===2,ko:`Il manque encore un ou plusieurs objets cachés.`},
+   {html:`<p class="dq">Fiche persona : quel est son <b>nom</b> ?</p><input id="a" placeholder="Nom" autocomplete="off">`,check:b=>norm(b.querySelector('#a').value)==='jiru',ko:'Ce nom ne correspond pas aux indices.'},
+   {html:`<p class="dq">Fiche persona : sur quelle <b>planète</b> vit-il ?</p><input id="a" placeholder="Planète" autocomplete="off">`,check:b=>norm(b.querySelector('#a').value)==='naboo',ko:'Ce n\'est pas sa planète.'},
+   {html:`<p class="dq">Fiche persona : quels sont ses <b>besoins</b> ?</p>${opt('r',BES)}`,check:b=>picked(b,'r')===BES[1],ko:'Ce ne sont pas ses besoins.'},
+   {html:`<p class="dq">Fiche persona : quels sont ses <b>freins</b> ?</p>${opt('r',FRE)}`,check:b=>picked(b,'r')===FRE[2],ko:'Ce ne sont pas ses freins.'}],
+   {intro:`<p class="q yq">Un dossier holographique contenant un portrait-robot de client a été à moitié effacé. Fouillez la salle, puis reconstituez la fiche persona, une information à la fois.</p>${room}`,
+    recap:i=>i>1?`<div class="found">${['Nom : Jiru','Planète : Naboo','Besoins : grand vaisseau familial innovant','Freins : déjà équipé, prix élevés'].slice(0,i-1).map(t=>`<span>${t}</span>`).join('')}</div>`:'',
+    done:()=>reward('Persona reconstitué ! Premiers chiffres de la clé antivirus :','57'),
+    after:b=>{docs(b);b.querySelectorAll('.hobj').forEach(o=>o.onclick=()=>{if(!got.has(o.dataset.o)){got.add(o.dataset.o);S.got=[...got];save();beep(true)}docs(b)})}})}};
+
+P.p10={title:'Fichier des planètes',hints:["Deux segments : commerçants et militaires. Quelle colonne vraiment les distingue ?", "Le climat et le budget, des pièges ils sont.", "Pourquoi ils achètent, regarde : l'usage des vaisseaux, la clé c'est."],
+ render(b){const PL=[["Tatooine","Chaud","3 millions","700","Défense","M"],["Hoth","Froid","7 millions","900","Attaque","M"],["Naboo","Sec et chaud","2 millions","700","Commerce","C"],["Endor","Pluvieux","500 000","300","Commerce","C"],["Bespin","Très chaud","1 million","250","Commerce","C"],["Jakku","Froid","5 millions","800","Attaque","M"]];
+  const N={C:'Petit commerçant',M:'Puissance militaire'};
+  const table=i=>`<div class="tbl"><table><thead><tr><th>Planète</th><th>Climat</th><th>Budget</th><th>Vaisseaux achetés</th><th>Usage</th><th>Segment</th></tr></thead><tbody>${PL.map((p,k)=>`<tr style="${k===i?'outline:2px solid var(--yel)':''}"><td><b>${p[0]}</b></td><td data-l="Climat">${p[1]}</td><td data-l="Budget">${p[2]}</td><td data-l="Vaisseaux">${p[3]}</td><td data-l="Usage">${p[4]}</td><td data-l="Segment">${k<i?N[p[5]]:k===i?'?':''}</td></tr>`).join('')}</tbody></table></div>`;
+  stepper(b,'p10',PL.map(p=>({html:`<p class="dq">Dans quel segment classer <b>${p[0]}</b> ?</p>${opt('r',[N.C,N.M])}`,check:b=>picked(b,'r')===N[p[5]],ko:'Mauvais segment.'})),
+   {intro:`<p class="q yq">Fichier client retrouvé, mais corrompu ! Classez les planètes une par une : <b>petit commerçant</b> ou <b>puissance militaire</b>.</p>`,
+    recap:i=>table(i),done:()=>reward('Fichier réparé ! Fin de la clé antivirus :','29')})}};
+/* ===== BOSS FINAL : DUEL CONTRE VADOR ===== */
+const QT=30; // secondes par question
+const DUEL=[
+ {q:"Diviser la population en sous-ensembles homogènes à partir de critères objectifs et mesurables : quelle approche ?",o:["Segmentation descendante","Segmentation ascendante (typologie)","Segmentation RFM","Création de persona"],h:"Partir de toute la population pour la diviser, ou partir des individus pour les regrouper ? Hmm."},
+ {q:"Quelle est la limite de la segmentation ascendante (typologie) ?",o:["Il est difficile de mesurer le nombre d'individus","Elle ne prend pas en compte les critères psychographiques","Elle ne fonctionne qu'en BtoB","Elle ignore les opinions des clients"],h:"Des critères qualitatifs elle utilise. Avec eux, qu'est-ce qui difficile devient ?"},
+ {q:"Lequel n'est PAS une qualité d'un bon critère de segmentation ?",o:["L'originalité","La pertinence","La facilité d'usage","La capacité prédictive"],h:"Trois qualités, ton cours cite. Celle qui n'y est pas, trouve."},
+ {q:"Dans la segmentation RFM, que signifient R, F et M ?",o:["Récence, Fréquence, Montant","Revenu, Fidélité, Marque","Rentabilité, Fréquence, Marché","Récence, Fidélité, Mix"],h:"Quand, combien de fois, combien d'argent : trois questions sur les achats, hmm."},
+ {q:"Les critères psychographiques identifient les « AIO ». Ce sont…",o:["Les Activités, Intérêts et Opinions","L'Âge, l'Investissement et l'Origine","Les Achats, Intentions et Objectifs","Les Attitudes, Images et Offres"],h:"Ce que le client fait de ses journées, ce qui le passionne, ce qu'il pense."},
+ {q:"Un pilote rebelle est né en 1990. À quelle génération appartient-il ?",o:["Génération Y (millennials)","Génération Z (digital natives)","Génération X","Baby-boomers"],h:"Les millennials, ton cours les fait naître entre deux dates. Compare."},
+ {q:"Pour segmenter des entreprises clientes (BtoB), quel critère n'apparaît PAS dans le cours ?",o:["Le style de vie","La taille (CA, nombre de salariés)","Le secteur d'activité (code NAF)","Le critère géographique"],h:"Une entreprise, une personnalité a-t-elle ?"},
+ {q:"Combien de personas faut-il définir au maximum ?",o:["Entre 3 et 5","Un seul","Entre 10 et 15","Autant que de clients"],h:"Humaniser une cible, oui. En inventer trop, non."},
+ {q:"L'Alliance propose un vaisseau de base que chaque client personnalise (couleur, moteur, options). Quelle stratégie ?",o:["Stratégie adaptée","Stratégie différenciée","Stratégie de niche","Stratégie indifférenciée"],h:"Une même base pour tous, mais à chacun ses réglages."},
+ {q:"Un chasseur de luxe est vendu à une petite niche de seigneurs fortunés. Quelle distribution est cohérente ?",o:["Distribution exclusive","Distribution intensive","Distribution de masse","Aucune distribution"],h:"Rare et cher le produit est. Partout le vendre, cohérent serait-ce ?"},
+ {q:"L'Alliance garde sa cible principale mais lui fait acheter d'autres produits (pièces, options, droïdes). Quelle stratégie ?",o:["Stratégie de développement de produit","Stratégie de pénétration","Stratégie d'extension de marchés","Stratégie de diversification"],h:"Même cible, produits nouveaux. Le produit change, pas le marché."},
+ {q:"Sur Bespin, 2 000 clients potentiels. 500 ont acheté un vaisseau de l'Alliance. Quel est le taux de pénétration ?",o:["25 %","4 %","50 %","2,5 %"],h:"Le taux de pénétration : la part des clients potentiels qui ont acheté."},
+ {q:"Coup final ! Dans quel ordre l'Alliance mène-t-elle sa démarche stratégique ?",o:["Critères discriminants → Évaluation et ciblage → Actions opérationnelles (mix) → Suivi des résultats","Évaluation et ciblage → Critères discriminants → Suivi des résultats → Actions opérationnelles","Actions opérationnelles → Critères discriminants → Évaluation et ciblage → Suivi des résultats","Critères discriminants → Actions opérationnelles → Évaluation et ciblage → Suivi des résultats"],h:"Avant d'agir, choisir et cibler il faut. Mesurer, en dernier vient."}
+];
+const TAUNTS=["Votre manque de ciblage me consterne.","Je trouve votre manque de segmentation… dérangeant.","Le Mass Market 66 vous attend, rebelles.","Vos boucliers faiblissent, Skywalker !","Vous sous-estimez le pouvoir du marketing de masse."];
+let QTIMER=null;const stopQ=()=>{clearInterval(QTIMER);QTIMER=null};
+const FINAL=["Choix des critères discriminants","Évaluation des segments et ciblage","Choix des actions opérationnelles (marketing mix)","Suivi et analyse des résultats"];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const POOL=DUEL.slice(0,-1);
+P.boss={title:'Duel contre Dark Vador',wide:true,
+ hint(){const B=S.boss;if(B&&B.fin)return DUEL[DUEL.length-1].h;return B&&B.q!=null?POOL[B.q].h:"Concentré, tu dois rester."},
+ render(b){stopQ();let B=S.boss;if(!B||B.hp==null)B=S.boss={hp:100,lives:3,streak:0,deck:shuffle(POOL.map((_,i)=>i)),q:null,fin:false};save();
+  const head=`<div class="duel"><div class="dhead">${avatar('vador')}<div style="flex:1"><div class="who vador">Dark Vador</div><div class="hp"><i style="width:${B.hp}%"></i><span>${B.hp} PV</span></div>
+   <div class="lives">Vos boucliers : ${[0,1,2].map(k=>`<i class="${k<B.lives?'on':''}"></i>`).join('')}${B.streak>1?`<span class="combo">Combo ×${B.streak}</span>`:''}</div></div></div>`;
+  const lose=(m,txt)=>{beep(false);B.lives--;B.streak=0;m.className='msg ko';m.innerHTML=`${txt} <span style="color:var(--red)">Dark Vador : « ${TAUNTS[Math.floor(Math.random()*TAUNTS.length)]} »</span>`;b.closest('.modal').classList.add('shake');setTimeout(()=>b.closest('.modal')?.classList.remove('shake'),400);
+   if(B.lives<=0){pen(PENALTY*2);S.boss=null;save();m.innerHTML+=`<br><b>Vos boucliers sont détruits ! Vador vous repousse : −2 min. Le duel recommence.</b><div class="row"><button id="rt">Reprendre le duel</button></div>`;m.querySelector('#rt').onclick=()=>P.boss.render(b);return true}save();return false};
+  if(B.hp<=0||B.fin){B.fin=true;B.ord=B.ord||[];save();
+   b.innerHTML=head+`<p class="q dq">Vador est à terre ! Coup final : remettez les 4 étapes de la démarche stratégique dans l'ordre (touchez les cartes dans l'ordre) avant que le sabre ne retombe.</p><div class="saber"><i id="sb"></i></div>
+   <div class="slots">${[0,1,2,3].map(k=>`<div class="slot"><em>${k+1}</em>${B.ord[k]!=null?FINAL[B.ord[k]]:''}</div>`).join('')}</div><div class="cards">${(B.cardOrder||(B.cardOrder=shuffle([0,1,2,3]))).filter(k=>!B.ord.includes(k)).map(k=>`<button data-k="${k}">${FINAL[k]}</button>`).join('')}</div><div class="row"><button class="ghost" id="rs">Recommencer l'ordre</button></div><div class="msg" id="m"></div></div>`;
+   let t=B.t??45;const sb=b.querySelector('#sb');sb.style.width=(t/45*100)+'%';
+   const check=()=>{stopQ();const m=b.querySelector('#m');if(B.ord.join('')==='0123'){beep(true);b.closest('.modal').classList.add('flash');m.className='msg ok';m.textContent='Coup final porté ! Dark Vador est vaincu !';setTimeout(()=>{S.won=Date.now();save();close();end(true)},1400)}
+    else{const over=lose(m,'Mauvais ordre !');B.ord=[];B.t=45;save();if(!over)setTimeout(()=>{if(cur==='boss')P.boss.render(b)},2200)}};
+   b.querySelectorAll('.cards button').forEach(x=>x.onclick=()=>{B.ord.push(+x.dataset.k);tickSnd();B.t=t;save();if(B.ord.length===4)check();else P.boss.render(b)});
+   b.querySelector('#rs').onclick=()=>{B.ord=[];B.t=t;save();P.boss.render(b)};
+   QTIMER=setInterval(()=>{t--;B.t=t;sb.style.width=(t/45*100)+'%';if(t<=0){B.ord=[9];check()}},1000);return}
+  if(B.q==null){if(!B.deck.length)B.deck=shuffle(POOL.map((_,i)=>i));B.q=B.deck.shift();save()}
+  const Q=POOL[B.q];const opts=shuffle(Q.o.map((t,k)=>[t,k]));
+  b.innerHTML=head+`<div class="saber"><i id="sb"></i></div><p class="q dq">${Q.q}</p><div class="opts">${opts.map(o=>`<button data-k="${o[1]}">${o[0]}</button>`).join('')}</div><div class="msg" id="m"></div></div>`;
+  let t=QT;const sb=b.querySelector('#sb');sb.style.width='100%';
+  const answer=k=>{stopQ();b.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.k===0)x.classList.add('good');else if(+x.dataset.k===k)x.classList.add('bad')});const m=b.querySelector('#m');B.q=null;
+   if(k===0){beep(true);B.streak++;const dmg=8+3*(B.streak-1);B.hp=Math.max(0,B.hp-dmg);save();m.className='msg ok';m.textContent=`Parade et riposte ! −${dmg} PV${B.streak>1?` (combo ×${B.streak})`:''}`;const hp=b.querySelector('.hp i');if(hp)hp.style.width=B.hp+'%';b.closest('.modal').classList.add('flash');setTimeout(()=>b.closest('.modal')?.classList.remove('flash'),500);setTimeout(()=>{if(cur==='boss')P.boss.render(b)},1300)}
+   else{const over=lose(m,k<0?'Trop lent !':'Mauvaise réponse !');if(!over)setTimeout(()=>{if(cur==='boss')P.boss.render(b)},2600)}};
+  b.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>answer(+x.dataset.k));
+  QTIMER=setInterval(()=>{t--;sb.style.width=(t/QT*100)+'%';if(t<=0)answer(-1)},1000)}};
+
+/* ===== moteur ===== */
+const ov=$('#ov'),md=$('#modal');let cur=null;
+function open(html,cls=''){md.className='modal '+cls;if(!cls.includes('dlgm'))ov.classList.remove('lite');md.innerHTML=html;ov.classList.remove('hidden');md.scrollTop=0;const f=md.querySelector('input,button:not(.x)');}
+function close(){if(typeof stopQ==='function')stopQ();ov.classList.add('hidden');ov.classList.remove('lite');md.innerHTML='';cur=null;render()}
+ov.onclick=e=>{if(e.target===ov&&!md.classList.contains('dlgm'))close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hidden')&&!md.classList.contains('dlgm'))close()});
+
+function openPuzzle(id){sfx('open');cur=id;const p=P[id];open(`<div class="mh"><h2>${p.title}</h2><button class="x" aria-label="Fermer">×</button></div><div id="pb"></div>`,p.wide?'wide':'');md.querySelector('.x').onclick=close;p.render(md.querySelector('#pb'),!!S.solved[id])}
+function solve(id){if(!S.solved[id]){S.solved[id]=Date.now();save();sfx('solve')}}
+function openLock(){sfx('open');const z=ZONES[S.z],L=z.lock;cur='lock';open(`<div class="mh"><h2>${L.label}</h2><button class="x" aria-label="Fermer">×</button></div><p class="q yq">${L.q}</p><div class="pad" id="pad">${[...Array(L.len)].map((_,k)=>`<div class="wheel" data-k="${k}"><button class="up" aria-label="plus">▲</button><b>0</b><button class="dn" aria-label="moins">▼</button></div>`).join('')}</div><div class="row" style="justify-content:center"><button id="v">Déverrouiller</button></div><div class="msg" id="m" style="text-align:center"></div>`);
+ md.querySelector('.x').onclick=close;const D=Array(L.len).fill(0);const pad=md.querySelector('#pad');
+ const set=(k,d)=>{D[k]=(D[k]+d+10)%10;const w=pad.children[k];w.querySelector('b').textContent=D[k];w.classList.remove('spin');void w.offsetWidth;w.classList.add('spin');tickSnd()};
+ pad.querySelectorAll('.wheel').forEach(w=>{const k=+w.dataset.k;w.querySelector('.up').onclick=()=>set(k,1);w.querySelector('.dn').onclick=()=>set(k,-1);
+  w.addEventListener('wheel',e=>{e.preventDefault();set(k,e.deltaY<0?1:-1)},{passive:false});let y0=null;w.addEventListener('pointerdown',e=>{y0=e.clientY});w.addEventListener('pointerup',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>18)set(k,e.clientY<y0?1:-1);y0=null})});
+ document.onkeydown=e=>{if(cur!=='lock')return;if(/^[0-9]$/.test(e.key)){const k=D.findIndex((_,i)=>!pad.children[i].dataset.t);const kk=k<0?0:k;D[kk]=+e.key;pad.children[kk].dataset.t=1;pad.children[kk].querySelector('b').textContent=e.key;if(k<0||k===D.length-1)pad.querySelectorAll('.wheel').forEach(w=>delete w.dataset.t)}if(e.key==='Enter')go()};
+ const go=()=>{if(D.join('')===L.code){sfx('solve');pad.classList.add('open');setTimeout(()=>{S.z++;S.dlg=0;save();close();showIntro()},700)}else{beep(false);pad.classList.add('shake');setTimeout(()=>pad.classList.remove('shake'),400);md.querySelector('#m').className='msg ko';md.querySelector('#m').textContent=`Code incorrect. (−${ERR_PEN} s)`;pen(ERR_PEN);lockBtn(md.querySelector('#v'),4)}};
+ md.querySelector('#v').onclick=go}
+
+function avatar(who){if(who==='vador')return `<div class="ava yodac vad"><img src="img/vador-cut.png" alt="Dark Vador"></div>`;if(who==='luke')return `<div class="ava yodac"><img src="img/luke-cut.png" alt="Luke Skywalker"></div>`;if(who==='yoda')return `<div class="ava yodac"><img src="img/yoda-cut.png" alt="Maître Yoda"></div>`;return `<div class="ava ${who}">${{luke:'L',vador:'V',yoda:'Y'}[who]}</div>`}
+const NAMES={luke:'Luke Skywalker',vador:'Dark Vador',yoda:'Maître Yoda'};
+const CHAR={luke:'img/luke-cut.png',yoda:'img/yoda-cut.png',vador:'img/vador-cut.png'};
+const charHtml=w=>CHAR[w]?`<img class="char ${w}" src="${CHAR[w]}" alt="${NAMES[w]}">`:`<div class="ava ${w} charv">V</div>`;
+function dialog(lines,done){let i=0;const step=()=>{const [w,t]=lines[i];open(`<div class="scn">${charHtml(w)}<div class="talk"><div class="who ${w}">${NAMES[w]}</div><div class="say bub ${w}">${t}</div><div class="row"><button id="nx">${i<lines.length-1?'Suite':'Continuer'}</button></div></div></div>`,'dlgm '+w);ov.classList.add('lite');md.querySelector('#nx').focus();md.querySelector('#nx').onclick=()=>{i++;if(i<lines.length)step();else{ov.classList.add('hidden');ov.classList.remove('lite');done&&done()}}};step()}
+function showIntro(){const z=ZONES[S.z];const pre=S.z===4?[['luke',"Le virus est détruit ! Nous avons récupéré nos données clients et reconstitué notre segmentation."],['luke',"Attendez… une alerte retentit dans la base rebelle !"]]:[];const post=S.z===0?[['yoda',"Hmm. Perdre nos données, nous ne pouvons pas. Dans chaque pièce, les objets lumineux toucher vous devez : une énigme, chacun cache. Toutes résolues, le cadenas s'ouvrira. Bloqués vous êtes ? Le bouton vert en bas à droite, mon holocron il est : un indice, je vous donnerai… mais trente secondes, chaque indice coûtera. Et chaque erreur aussi. Au hasard répondre, une mauvaise idée c'est. Que la Force du Marketing soit avec vous !"]]:S.z===4?[['yoda',"Le duel final, c'est. Plusieurs bonnes réponses à la suite, plus fort vous frapperez. Mes indices, dans ce duel, gratuits ils sont… mais le temps, lui, file. Confiance, j'ai."]]:[];dialog([...pre,...z.intro,...post],()=>{close()})}
+
+function yoda(){sfx('hint');let h,paid=false;
+ if(cur&&P[cur]){const p=P[cur];S.hn=S.hn||{};const k=S.hn[cur]||0;if(p.hint){h=p.hint();S.hints=(S.hints||0)+1;paid=true}else if(p.stepHint){S.hn=S.hn||{};const st=(S.st||{})[cur]||0,key=cur+':'+st,k=S.hn[key]||0,arr=[].concat(p.hints[Math.min(st,p.hints.length-1)]);h=arr[Math.min(k,arr.length-1)];if(k<arr.length){S.hn[key]=k+1;S.hints=(S.hints||0)+1;paid=true}}else{h=p.hints[Math.min(k,p.hints.length-1)];if(k<p.hints.length){S.hn[cur]=k+1;S.hints=(S.hints||0)+1;paid=true}}}
+ else if(cur==='lock')h=ZONES[S.z].lock.hint;
+ else h="Ouvrir une énigme, d'abord tu dois. Puis le bouton d'indice, de nouveau tu toucheras. Hmm.";
+ if(paid&&cur!=='boss')pen(HINT_PEN);save();const back=cur;const prev=md.innerHTML,prevCls=md.className;
+ const wasOpen=!ov.classList.contains('hidden');
+ const box=document.createElement('div');box.className='ov';box.innerHTML=`<div class="modal dlgm yoda"><div class="scn">${charHtml('yoda')}<div class="talk"><div class="who yoda">Maître Yoda</div><div class="say bub yoda">${h.includes("Hmm")?"":"Hmm. "}${h}${paid&&cur!=='boss'?`<small class="cost">Cet indice vous coûte ${HINT_PEN} secondes.</small>`:''}</div><div class="row"><button>Merci, Maître</button></div></div></div></div>`;box.style.zIndex=30;document.body.append(box);box.querySelector('button').focus();box.querySelector('button').onclick=()=>box.remove();box.onclick=e=>{if(e.target===box)box.remove()}}
+$('#yodaBtn').onclick=yoda;
+$('#snd').onclick=()=>{sound=!sound;try{localStorage.setItem('gds-sound',sound?'1':'0')}catch(e){}soundBtn();ambient(sound?S.z:null)};soundBtn();
+
+function render(){if(!S||S.won||S.lost)return;const z=ZONES[S.z];
+ $('#zstep').textContent=S.z<4?`Zone ${['I','II','III','IV'][S.z]} sur V`:'Zone V · Boss final';$('#zname').textContent=z.name;
+ const all=z.spots.every(s=>S.solved[s[0]]);
+ if($('#scene').dataset.z!==z.scene){ambient(S.z);$('#scene').classList.remove('in');void $('#scene').offsetWidth;$('#scene').classList.add('in');$('#scene').dataset.z=z.scene;document.body.style.setProperty('--room',`url(img/${z.scene}.jpg)`)}
+ $('#scene').innerHTML=`<img class="bg" src="img/${z.scene}.jpg" alt="">`+z.spots.map(s=>`<button class="spot ${S.solved[s[0]]?'done':''}" data-p="${s[0]}" style="left:${s[1]}%;top:${s[2]}%"><i></i><span>${s[3]}</span></button>`).join('')+(z.lock?`<button class="spot lock ${all?'':'off'}" data-l="1" style="left:${z.lock.x}%;top:${z.lock.y}%"><i></i><span>${z.lock.label}</span></button>`:'');
+ $('#obj').textContent=z.obj;
+ $('#tasks').innerHTML=z.spots.map(s=>`<button class="${S.solved[s[0]]?'done':''}" data-p="${s[0]}">${S.solved[s[0]]?'✓ ':''}${s[3]}</button>`).join('')+(z.lock?`<button class="lockb" data-l="1" ${all?'':'disabled'}>🔒 ${z.lock.label}</button>`:'');
+ document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>openPuzzle(x.dataset.p));document.querySelectorAll('[data-l]').forEach(x=>x.onclick=openLock);
+ if(location.hash==='#test')$('#testbar').innerHTML=` · <button class="ghost" id="skip">Mode test : passer la zone</button>`,$('#skip').onclick=()=>{z.spots.forEach(s=>S.solved[s[0]]=1);if(S.z<4){S.z++;save();render()}};}
+
+const left=()=>Math.round(DURATION-(Date.now()-S.start)/1000-(S.pen||0));
+const fmt=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function tickSnd(){sfx('tick')}
+function tick(){if(!S||S.won||S.lost)return;const l=left();$('#clock').textContent=fmt(l);$('#clock').classList.toggle('low',l<300);if(l<=0){S.lost=Date.now();save();ov.classList.add('hidden');end(false)}}
+setInterval(tick,1000);
+
+/* ===== cinématique de victoire ===== */
+function sfxClash(){if(!sound)return;try{ac();const t=AC.currentTime+.01;noise(t,.25,.25,'bandpass',3000,900);tone('sawtooth',180,90,t,.3,.08);tone('square',2600,1200,t,.12,.04)}catch(e){}}
+function sfxHum(d){if(!sound)return;try{ac();const t=AC.currentTime;const o=AC.createOscillator(),o2=AC.createOscillator(),e=AC.createGain();o.type='sawtooth';o.frequency.value=82;o2.type='sine';o2.frequency.value=124;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.06,t+.4);e.gain.setValueAtTime(.06,t+d-.6);e.gain.linearRampToValueAtTime(0,t+d);o.connect(lp);o2.connect(lp);lp.connect(e);e.connect(AC.destination);[o,o2].forEach(x=>{x.start(t);x.stop(t+d+.1)})}catch(e){}}
+function sfxBoom(big){if(!sound)return;try{ac();const t=AC.currentTime+.01;noise(t,big?1.4:.7,big?.35:.18,'lowpass',big?1800:1200,60);tone('sine',big?90:120,30,t,big?1:.5,big?.4:.2)}catch(e){}}
+function sfxPing(){if(!sound)return;try{ac();tone('sine',1400,0,AC.currentTime+.01,.35,.03)}catch(e){}}
+function sfxFanfare(){if(!sound)return;try{ac();const t=AC.currentTime+.05;[[60,0],[67,.18],[72,.36],[67,.62],[72,.8],[76,1.0],[79,1.25]].forEach(([n,d])=>{tone('triangle',mf(n),0,t+d,.6,.08);tone('sawtooth',mf(n-12),0,t+d,.5,.02)})}catch(e){}}
+function victoryAnim(done){const v=document.createElement('div');v.id='vic';v.innerHTML=`
+ <div class="vs1"><img class="vbg" src="img/z5.jpg" alt=""><img class="vl" src="img/luke-cut.png" alt="Luke"><img class="vd" src="img/vador-cut.png" alt="Vador"><svg class="xb" viewBox="0 0 200 200"><line class="b1" x1="30" y1="170" x2="170" y2="30"/><line class="b2" x1="170" y1="170" x2="30" y2="30"/></svg><div class="vfl"></div><div class="vtx"></div></div>
+ <div class="vs2 hidden"><div class="radar"><canvas width="600" height="600"></canvas></div><div class="vtx2"></div></div>
+ <button class="ghost vskip" type="button">Passer</button>`;document.body.append(v);
+ let over=false;const T=[];const at=(ms,f)=>T.push(setTimeout(()=>{if(!over)f()},ms));
+ const fin=()=>{if(over)return;over=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);v.classList.add('out');setTimeout(()=>{v.remove();done()},600)};
+ v.querySelector('.vskip').onclick=fin;
+ const s1=v.querySelector('.vs1'),fl=v.querySelector('.vfl'),tx=v.querySelector('.vtx');
+ sfxHum(5.2);at(50,()=>s1.classList.add('go'));
+ [1300,2100,2900].forEach((ms,i)=>at(ms,()=>{sfxClash();const xb=v.querySelector('.xb');[fl,xb].forEach(e=>{e.classList.remove('on');void e.getBoundingClientRect();e.classList.add('on')});s1.classList.remove('shk');void s1.offsetWidth;s1.classList.add('shk');s1.dataset.k=i}));
+ at(3700,()=>{s1.classList.add('win');sfxBoom(false);tx.innerHTML='Dark Vador est vaincu !'});
+ let raf=0;
+ at(6200,()=>{s1.classList.add('hidden');const s2=v.querySelector('.vs2');s2.classList.remove('hidden');v.querySelector('.vtx2').textContent='Radar de la base : flotte impériale en approche…';
+  const cv=s2.querySelector('canvas'),c=cv.getContext('2d'),R=280,C=300;
+  const ships=[...Array(14)].map((_,i)=>{const a=Math.random()*Math.PI*2,r=90+Math.random()*170;return{a,r,x:C+Math.cos(a)*r,y:C+Math.sin(a)*r,boom:-1,big:i===0}});ships[0].r=60;ships[0].x=C+Math.cos(ships[0].a)*60;ships[0].y=C+Math.sin(ships[0].a)*60;
+  const t0=performance.now();let ang=-Math.PI/2,count=0;
+  const frame=now=>{const el=(now-t0)/1000;const prev=ang;ang=-Math.PI/2+el*Math.PI*1.1;
+   c.fillStyle='rgba(2,14,8,.28)';c.fillRect(0,0,600,600);
+   c.strokeStyle='rgba(93,255,168,.35)';c.lineWidth=1;[1,2,3,4].forEach(k=>{c.beginPath();c.arc(C,C,R*k/4,0,7);c.stroke()});c.beginPath();c.moveTo(C-R,C);c.lineTo(C+R,C);c.moveTo(C,C-R);c.lineTo(C,C+R);c.stroke();
+   const g=c.createConicGradient?c.createConicGradient(ang-.6,C,C):null;
+   c.save();c.beginPath();c.moveTo(C,C);c.arc(C,C,R,ang-.6,ang);c.closePath();c.fillStyle='rgba(93,255,168,.18)';c.fill();c.restore();
+   c.strokeStyle='#5dffa8';c.lineWidth=2;c.beginPath();c.moveTo(C,C);c.lineTo(C+Math.cos(ang)*R,C+Math.sin(ang)*R);c.stroke();
+   ships.forEach(s=>{const norm=a=>((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+    if(s.boom<0&&el>0.8){const d=norm(ang-s.a);if(d<norm(ang-prev)+.001||d<.05){s.boom=el;count++;s.big?sfxBoom(true):(count%3===1?sfxBoom(false):sfxPing())}}
+    if(s.boom<0){c.fillStyle='#ff3b45';c.beginPath();c.arc(s.x,s.y,s.big?9:5,0,7);c.fill();c.fillStyle='rgba(255,59,69,.25)';c.beginPath();c.arc(s.x,s.y,s.big?16:10,0,7);c.fill()}
+    else{const k=el-s.boom;if(k<1.2){const rr=(s.big?20:8)+k*(s.big?90:45);c.strokeStyle=`rgba(255,${180-k*120|0},60,${1-k/1.2})`;c.lineWidth=3;c.beginPath();c.arc(s.x,s.y,rr,0,7);c.stroke();if(k<.25){c.fillStyle=`rgba(255,240,200,${1-k*4})`;c.beginPath();c.arc(s.x,s.y,(s.big?26:12)*(1-k*2),0,7);c.fill()}}}});
+   if(count>=ships.length)v.querySelector('.vtx2').textContent=`Flotte de Dark Vador détruite : ${ships.length}/${ships.length} vaisseaux !`;else if(count)v.querySelector('.vtx2').textContent=`Vaisseaux impériaux détruits : ${count}/${ships.length}`;
+   if(el<6.5)raf=requestAnimationFrame(frame)};
+  c.fillStyle='#020e08';c.fillRect(0,0,600,600);raf=requestAnimationFrame(frame)});
+ at(12400,()=>{sfxFanfare();fin()})}
+
+function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;victoryAnim(()=>end(true));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
+ $('#game').classList.add('hidden');const box=document.createElement('section');box.className='end';
+ box.innerHTML=win?`<h1 style="color:var(--yel)">Victoire !</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('luke')}<div><div class="who luke">Luke Skywalker</div><div class="say">Dark Vador est vaincu et sa flotte bat en retraite ! Vous avez paré ses attaques et porté le coup final grâce à votre maîtrise de la démarche stratégique. Les données de l'Alliance sont sauvées. Que la force soit avec ${esc(S.team)||'vous'} !</div></div></div><div class="stats"><div><b>${fmt(DURATION-used)}</b>temps restant</div><div><b>${S.hints||0}</b>indices de Yoda</div><div><b>${Math.round((S.pen||0)/60)} min</b>de pénalités</div></div>`
+ :`<h1 style="color:var(--red)">Mission échouée</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('vador')}<div><div class="who vador">Dark Vador</div><div class="say">Le temps est écoulé. Le virus Mass Market 66 a effacé toute votre segmentation : désormais, l'Alliance vendra le même vaisseau à toute la galaxie… La puissance du marketing de masse est sans limite !</div></div></div><div class="stats"><div><b>Zone ${['I','II','III','IV','V'][S.z]}</b>atteinte</div><div><b>${S.hints||0}</b>indices de Yoda</div></div>`;
+ box.innerHTML+=`<button id="again">Rejouer</button>`;document.body.append(box);box.querySelector('#again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
+const esc=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function start(fresh){if(fresh)S={start:Date.now(),z:0,solved:{},hints:0,pen:0,team:$('#team').value.trim()};save();
+ $('#intro').classList.add('hidden');$('#game').classList.remove('hidden');
+ if(S.won||S.lost){end(!!S.won);return}
+ render();tick();if(fresh)showIntro()}
+if(TRAILER_URL){$('#trailer').href=TRAILER_URL;$('#trailer').classList.remove('hidden')}
+const old=load();if(old&&old.start&&!old.won&&!old.lost&&(Date.now()-old.start)/1000<DURATION){$('#resume').classList.remove('hidden');$('#resume').onclick=()=>{S=old;start(false)}}
+$('#go').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ const tv=$('#tv'),v=$('#vid');let done=false;const fin=()=>{if(done)return;done=true;try{v.pause()}catch(e){}tv.classList.add('hidden');start(true)};
+ tv.classList.remove('hidden');v.onended=fin;v.onerror=fin;$('#skipv').onclick=fin;v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{const bt=$('#playv');bt.classList.remove('hidden');bt.onclick=()=>{bt.classList.add('hidden');v.play().catch(()=>{v.controls=true})}})};
+}
+</script>
+</body>
+</html>

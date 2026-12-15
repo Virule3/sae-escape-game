@@ -1,0 +1,14 @@
+LA GUERRE DES SEGMENTS - escape game (SAE marketing, BUT TC)
+
+JOUER SUR TON ORDI
+1. Décompresse le zip (clic droit > Extraire tout).
+2. Ouvre le dossier et double-clique sur index.html.
+   Le jeu s'ouvre dans ton navigateur (Chrome conseillé).
+Garde tous les fichiers ensemble : index.html, trailer.mp4 et les dossiers img et fonts.
+
+METTRE EN LIGNE (pour avoir un lien)
+Va sur https://app.netlify.com/drop et glisse-dépose le DOSSIER décompressé.
+Crée un compte gratuit pour que le site reste en ligne.
+
+ATTENTION : le jeu contient des images et la musique des films Star Wars.
+Usage pédagogique interne uniquement : ne partage le lien qu'avec ton prof et ton groupe.
