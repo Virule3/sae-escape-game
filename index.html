@@ -342,6 +342,15 @@ button.locked,button:disabled{opacity:.5;cursor:not-allowed}
 #fin3d .f3t.in{animation:f3t 1s forwards}
 @keyframes f3t{from{opacity:0;transform:translateY(10px);letter-spacing:.12em}to{opacity:1;transform:none;letter-spacing:normal}}
 #fin3d .vskip{position:absolute;right:14px;bottom:calc(7vh + 10px);z-index:3}
+
+#finv{position:fixed;inset:0;z-index:96;background:#000;animation:vin .6s}
+#finv.out{opacity:0;transition:opacity .7s}
+#finv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#finv .f3t{position:absolute;left:0;right:0;bottom:9vh;z-index:2;text-align:center;font:800 clamp(22px,4.4vw,48px) "Exo 2";color:var(--yel);text-shadow:0 0 20px rgba(255,232,31,.55),0 2px 8px #000;padding:0 14px;opacity:0}
+#finv .f3t.red{color:var(--red);text-shadow:0 0 20px rgba(255,59,69,.7),0 2px 8px #000}
+#finv .f3t.in{animation:f3t 1s forwards}
+#finv .vskip{position:absolute;right:14px;bottom:14px;z-index:3}
+#finv .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:20px;padding:16px 26px}
 </style>
 </head>
 <body>
@@ -761,7 +770,17 @@ function defeatAnim(done){const v=document.createElement('div');v.id='def';v.inn
 
 function loadFin3d(cb){if(window.FIN3D)return cb(true);let n=0,ok=true;const t=setTimeout(()=>{ok=false;cb(false)},6000);const add=(src,next)=>{const e=document.createElement('script');e.src=src;e.onload=next;e.onerror=()=>{if(ok){ok=false;clearTimeout(t);cb(false)}};document.head.append(e)};
  add('lib/three.min.js',()=>add('fin3d.js',()=>{if(ok){clearTimeout(t);ok=false;cb(!!(window.FIN3D&&FIN3D.ok()))}}))}
-function playEnd(kind,fallback,done){loadFin3d(ok=>{if(!(ok&&FIN3D.play(kind,done)))fallback(done)})}
+const FIN_VIDS={victory:['fins/victoire-duel.mp4','fins/victoire-flotte.mp4'],defeat:['fins/defaite.mp4']};
+function playVideos(kind,done,fail){const list=FIN_VIDS[kind];const v=document.createElement('div');v.id='finv';v.innerHTML='<video playsinline preload="auto"></video><div class="f3t"></div><button class="ghost vskip" type="button">Passer</button><button class="vplay hidden" type="button">▶ Lire la cinématique</button>';document.body.append(v);
+ const vid=v.querySelector('video'),tx=v.querySelector('.f3t');tx.classList.toggle('red',kind==='defeat');let i=0,over=false,started=false;
+ const TXT={victory:['Dark Vador est vaincu !','La flotte impériale est détruite !'],defeat:['Dark Vador a repris le vaisseau…']};
+ const fin=()=>{if(over)return;over=true;try{vid.pause()}catch(e){}if(kind==='victory')try{sfxFanfare()}catch(e){}done();v.classList.add('out');setTimeout(()=>v.remove(),700)};
+ const bail=()=>{if(over)return;if(!started){over=true;v.remove();fail()}else next()};
+ const show=k=>setTimeout(()=>{if(!over&&i===k){tx.classList.remove('in');void tx.offsetWidth;tx.textContent=TXT[kind][k]||'';tx.classList.add('in')}},kind==='defeat'?6000:5500);
+ const next=()=>{if(over)return;if(i>=list.length)return fin();vid.src=list[i];vid.muted=!sound;tx.textContent='';tx.classList.remove('in');show(i);const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{const b=v.querySelector('.vplay');b.classList.remove('hidden');b.onclick=()=>{b.classList.add('hidden');vid.play().catch(bail)}});i++};
+ vid.onplaying=()=>{started=true};vid.onended=next;vid.onerror=bail;v.querySelector('.vskip').onclick=fin;next();
+ setTimeout(()=>{if(!started&&!over&&v.querySelector('.vplay').classList.contains('hidden'))bail()},10000)}
+function playEnd(kind,fallback,done){playVideos(kind,done,()=>loadFin3d(ok=>{if(!(ok&&FIN3D.play(kind,done)))fallback(done)}))}
 function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;playEnd('victory',victoryAnim,()=>end(true));return}if(!win&&!end.lost){end.lost=1;playEnd('defeat',defeatAnim,()=>end(false));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
  $('#game').classList.add('hidden');const box=document.createElement('section');box.className='end';
  box.innerHTML=win?`<h1 style="color:var(--yel)">Victoire !</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('luke')}<div><div class="who luke">Luke Skywalker</div><div class="say">Dark Vador est vaincu et sa flotte bat en retraite ! Vous avez paré ses attaques et porté le coup final grâce à votre maîtrise de la démarche stratégique. Les données de l'Alliance sont sauvées. Que la force soit avec ${esc(S.team)||'vous'} !</div></div></div><div class="stats"><div><b>${fmt(DURATION-used)}</b>temps restant</div><div><b>${S.hints||0}</b>indices de Yoda</div><div><b>${Math.round((S.pen||0)/60)} min</b>de pénalités</div></div>`
