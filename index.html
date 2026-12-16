@@ -330,6 +330,18 @@ button.locked,button:disabled{opacity:.5;cursor:not-allowed}
 #def .dtx{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:800 clamp(22px,4.2vw,44px) "Exo 2";color:var(--red);text-shadow:0 0 18px rgba(255,59,69,.7);padding:0 14px;animation:vin 1.2s}
 #def .dtx:empty{display:none}
 #def .vskip{position:absolute;right:14px;bottom:14px;z-index:2}
+
+/* cinématiques 3D */
+#fin3d{position:fixed;inset:0;z-index:95;background:#000;animation:vin .6s}
+#fin3d.out{opacity:0;transition:opacity .7s}
+#fin3d .f3c{position:absolute;inset:0}
+#fin3d .f3bars::before,#fin3d .f3bars::after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000;z-index:1}
+#fin3d .f3bars::before{top:0}#fin3d .f3bars::after{bottom:0}
+#fin3d .f3t{position:absolute;left:0;right:0;bottom:11vh;z-index:2;text-align:center;font:800 clamp(22px,4.4vw,48px) "Exo 2";color:var(--yel);text-shadow:0 0 20px rgba(255,232,31,.55),0 2px 8px #000;padding:0 14px;opacity:0}
+#fin3d .f3t.red{color:var(--red);text-shadow:0 0 20px rgba(255,59,69,.7),0 2px 8px #000}
+#fin3d .f3t.in{animation:f3t 1s forwards}
+@keyframes f3t{from{opacity:0;transform:translateY(10px);letter-spacing:.12em}to{opacity:1;transform:none;letter-spacing:normal}}
+#fin3d .vskip{position:absolute;right:14px;bottom:calc(7vh + 10px);z-index:3}
 </style>
 </head>
 <body>
@@ -698,7 +710,7 @@ function victoryAnim(done){const v=document.createElement('div');v.id='vic';v.in
  <div class="vs2 hidden"><div class="radar"><canvas width="600" height="600"></canvas></div><div class="vtx2"></div></div>
  <button class="ghost vskip" type="button">Passer</button>`;document.body.append(v);
  let over=false;const T=[];const at=(ms,f)=>T.push(setTimeout(()=>{if(!over)f()},ms));
- const fin=()=>{if(over)return;over=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);v.classList.add('out');setTimeout(()=>{v.remove();done()},600)};
+ const fin=()=>{if(over)return;over=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);done();v.classList.add('out');setTimeout(()=>v.remove(),700)};
  v.querySelector('.vskip').onclick=fin;
  const s1=v.querySelector('.vs1'),fl=v.querySelector('.vfl'),tx=v.querySelector('.vtx');
  sfxHum(5.2);at(50,()=>s1.classList.add('go'));
@@ -735,7 +747,7 @@ function defeatAnim(done){const v=document.createElement('div');v.id='def';v.inn
  <div class="dblk"></div><div class="saberz"><div class="hilt"></div><div class="blade"></div></div><div class="dtx"></div></div>
  <button class="ghost vskip" type="button">Passer</button>`;document.body.append(v);
  let over=false;const T=[];const at=(ms,f)=>T.push(setTimeout(()=>{if(!over)f()},ms));
- const fin=()=>{if(over)return;over=true;T.forEach(clearTimeout);v.classList.add('out');setTimeout(()=>{v.remove();done()},700)};
+ const fin=()=>{if(over)return;over=true;T.forEach(clearTimeout);done();v.classList.add('out');setTimeout(()=>v.remove(),700)};
  v.querySelector('.vskip').onclick=fin;const sc=v.querySelector('.dfc');
  sfxAlarm(3);
  [900,1900,2700].forEach((ms,i)=>at(ms,()=>{sfxThud();sc.classList.remove('hit');void sc.offsetWidth;sc.classList.add('hit');sc.dataset.d=i+1}));
@@ -746,7 +758,11 @@ function defeatAnim(done){const v=document.createElement('div');v.id='def';v.inn
  at(8000,()=>{v.querySelector('.dtx').textContent='Dark Vador a repris le vaisseau…'});
  at(10800,fin)}
 
-function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;victoryAnim(()=>end(true));return}if(!win&&!end.lost){end.lost=1;defeatAnim(()=>end(false));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
+
+function loadFin3d(cb){if(window.FIN3D)return cb(true);let n=0,ok=true;const t=setTimeout(()=>{ok=false;cb(false)},6000);const add=(src,next)=>{const e=document.createElement('script');e.src=src;e.onload=next;e.onerror=()=>{if(ok){ok=false;clearTimeout(t);cb(false)}};document.head.append(e)};
+ add('lib/three.min.js',()=>add('fin3d.js',()=>{if(ok){clearTimeout(t);ok=false;cb(!!(window.FIN3D&&FIN3D.ok()))}}))}
+function playEnd(kind,fallback,done){loadFin3d(ok=>{if(!(ok&&FIN3D.play(kind,done)))fallback(done)})}
+function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;playEnd('victory',victoryAnim,()=>end(true));return}if(!win&&!end.lost){end.lost=1;playEnd('defeat',defeatAnim,()=>end(false));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
  $('#game').classList.add('hidden');const box=document.createElement('section');box.className='end';
  box.innerHTML=win?`<h1 style="color:var(--yel)">Victoire !</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('luke')}<div><div class="who luke">Luke Skywalker</div><div class="say">Dark Vador est vaincu et sa flotte bat en retraite ! Vous avez paré ses attaques et porté le coup final grâce à votre maîtrise de la démarche stratégique. Les données de l'Alliance sont sauvées. Que la force soit avec ${esc(S.team)||'vous'} !</div></div></div><div class="stats"><div><b>${fmt(DURATION-used)}</b>temps restant</div><div><b>${S.hints||0}</b>indices de Yoda</div><div><b>${Math.round((S.pen||0)/60)} min</b>de pénalités</div></div>`
  :`<h1 style="color:var(--red)">Mission échouée</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('vador')}<div><div class="who vador">Dark Vador</div><div class="say">Le temps est écoulé. Le virus Mass Market 66 a effacé toute votre segmentation : désormais, l'Alliance vendra le même vaisseau à toute la galaxie… La puissance du marketing de masse est sans limite !</div></div></div><div class="stats"><div><b>Zone ${['I','II','III','IV','V'][S.z]}</b>atteinte</div><div><b>${S.hints||0}</b>indices de Yoda</div></div>`;
