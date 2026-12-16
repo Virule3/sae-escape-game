@@ -24,6 +24,8 @@ radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(4,6,12,.88);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 header .zn{flex:1;font:700 15px "Exo 2";color:var(--dim)}
 header .zn b{color:var(--ink);display:block;font-size:17px}
+#nextz{font-size:13px;padding:6px 10px;white-space:nowrap}#nextz.hidden{display:none}@media(max-width:600px){#nextz .nzt{display:none}#nextz{font-size:18px;padding:4px 12px}}
+.skipc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 #clock{font:800 26px "Exo 2";letter-spacing:.04em;color:var(--yel);font-variant-numeric:tabular-nums}
 #clock.low{color:var(--red);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.45}}
@@ -374,6 +376,7 @@ button.locked,button:disabled{opacity:.5;cursor:not-allowed}
 <div id="game" class="hidden">
   <header>
     <div class="zn"><span id="zstep"></span><b id="zname"></b></div>
+    <button id="nextz" class="ghost" type="button" aria-label="Passer à la salle suivante" title="Bloqué ? Passer à la salle suivante"><span class="nzt">Salle suivante </span>▶</button>
     <button id="snd" class="ghost" type="button">Son : oui</button>
     <div id="clock" aria-live="off">60:00</div>
   </header>
@@ -398,6 +401,7 @@ const YODA_IMG = "";         // image de Yoda (data:image/...), laisser vide = h
 const DURATION = 60*60;      // durée en secondes
 const PENALTY = 60;          // boss final : boucliers détruits = 2 x PENALTY
 const ERR_PEN = 30;          // secondes perdues par erreur
+const SKIP_PEN = 300;        // secondes perdues si on passe une salle (5 min)
 const HINT_PEN = 30;         // secondes perdues par indice
 
 const $=s=>document.querySelector(s);
@@ -682,6 +686,8 @@ const charHtml=w=>CHAR[w]?`<img class="char ${w}" src="${CHAR[w]}" alt="${NAMES[
 function dialog(lines,done){let i=0;const step=()=>{const [w,t]=lines[i];open(`<div class="scn">${charHtml(w)}<div class="talk"><div class="who ${w}">${NAMES[w]}</div><div class="say bub ${w}">${t}</div><div class="row"><button id="nx">${i<lines.length-1?'Suite':'Continuer'}</button></div></div></div>`,'dlgm '+w);ov.classList.add('lite');md.querySelector('#nx').focus();md.querySelector('#nx').onclick=()=>{i++;if(i<lines.length)step();else{ov.classList.add('hidden');ov.classList.remove('lite');done&&done()}}};step()}
 function showIntro(){const z=ZONES[S.z];const pre=S.z===4?[['luke',"Le virus est détruit ! Nous avons récupéré nos données clients et reconstitué notre segmentation."],['luke',"Attendez… une alerte retentit dans la base rebelle !"]]:[];const post=S.z===0?[['yoda',"Hmm. Perdre nos données, nous ne pouvons pas. Dans chaque pièce, les objets lumineux toucher vous devez : une énigme, chacun cache. Toutes résolues, le cadenas s'ouvrira. Bloqués vous êtes ? Le bouton vert en bas à droite, mon holocron il est : un indice, je vous donnerai… mais trente secondes, chaque indice coûtera. Et chaque erreur aussi. Au hasard répondre, une mauvaise idée c'est. Que la Force du Marketing soit avec vous !"]]:S.z===4?[['yoda',"Le duel final, c'est. Plusieurs bonnes réponses à la suite, plus fort vous frapperez. Mes indices, dans ce duel, gratuits ils sont… mais le temps, lui, file. Confiance, j'ai."]]:[];dialog([...pre,...z.intro,...post],()=>{close()})}
 
+function skipZone(){if(!S||S.z>=4)return;sfx('open');const box=document.createElement('div');box.className='ov';box.innerHTML=`<div class="modal dlgm yoda"><div class="scn">${charHtml('yoda')}<div class="talk"><div class="who yoda">Maître Yoda</div><div class="say bub yoda">Hmm. Bloqués vous êtes ? Passer cette salle, vous pouvez… mais ${SKIP_PEN/60} minutes, cela vous coûtera, et les énigmes non résolues, perdues elles seront. Un indice d'abord demander, plus sage ce serait.<div class="skipc"><button class="ghost" id="skN">Non, je reste</button><button id="skY">Oui, passer (−${SKIP_PEN/60} min)</button></div></div></div></div></div>`;box.style.zIndex=30;document.body.append(box);const shut=()=>box.remove();box.querySelector('#skN').onclick=shut;box.onclick=e=>{if(e.target===box)shut()};box.querySelector('#skY').onclick=()=>{shut();if(S.z>=4)return;S.skips=(S.skips||0)+1;S.skipped=S.skipped||[];S.skipped.push(S.z);pen(SKIP_PEN);if(cur){ov.classList.add('hidden');md.innerHTML='';cur=null}S.z++;S.dlg=0;save();render();showIntro()};box.querySelector('#skN').focus()}
+$('#nextz').onclick=skipZone;
 function yoda(){sfx('hint');let h,paid=false;
  if(cur&&P[cur]){const p=P[cur];S.hn=S.hn||{};const k=S.hn[cur]||0;if(p.hint){h=p.hint();S.hints=(S.hints||0)+1;paid=true}else if(p.stepHint){S.hn=S.hn||{};const st=(S.st||{})[cur]||0,key=cur+':'+st,k=S.hn[key]||0,arr=[].concat(p.hints[Math.min(st,p.hints.length-1)]);h=arr[Math.min(k,arr.length-1)];if(k<arr.length){S.hn[key]=k+1;S.hints=(S.hints||0)+1;paid=true}}else{h=p.hints[Math.min(k,p.hints.length-1)];if(k<p.hints.length){S.hn[cur]=k+1;S.hints=(S.hints||0)+1;paid=true}}}
  else if(cur==='lock')h=ZONES[S.z].lock.hint;
@@ -697,7 +703,7 @@ function render(){if(!S||S.won||S.lost)return;const z=ZONES[S.z];
  const all=z.spots.every(s=>S.solved[s[0]]);
  if($('#scene').dataset.z!==z.scene){ambient(S.z);$('#scene').classList.remove('in');void $('#scene').offsetWidth;$('#scene').classList.add('in');$('#scene').dataset.z=z.scene;document.body.style.setProperty('--room',`url(img/${z.scene}.jpg)`)}
  $('#scene').innerHTML=`<img class="bg" src="img/${z.scene}.jpg" alt="">`+z.spots.map(s=>`<button class="spot ${S.solved[s[0]]?'done':''}" data-p="${s[0]}" style="left:${s[1]}%;top:${s[2]}%"><i></i><span>${s[3]}</span></button>`).join('')+(z.lock?`<button class="spot lock ${all?'':'off'}" data-l="1" style="left:${z.lock.x}%;top:${z.lock.y}%"><i></i><span>${z.lock.label}</span></button>`:'');
- $('#obj').textContent=z.obj;
+ $('#obj').textContent=z.obj;$('#nextz').classList.toggle('hidden',S.z>=4);
  $('#tasks').innerHTML=z.spots.map(s=>`<button class="${S.solved[s[0]]?'done':''}" data-p="${s[0]}">${S.solved[s[0]]?'✓ ':''}${s[3]}</button>`).join('')+(z.lock?`<button class="lockb" data-l="1" ${all?'':'disabled'}>🔒 ${z.lock.label}</button>`:'');
  document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>openPuzzle(x.dataset.p));document.querySelectorAll('[data-l]').forEach(x=>x.onclick=openLock);
  if(location.hash==='#test')$('#testbar').innerHTML=` · <button class="ghost" id="skip">Mode test : passer la zone</button>`,$('#skip').onclick=()=>{z.spots.forEach(s=>S.solved[s[0]]=1);if(S.z<4){S.z++;save();render()}};}
@@ -783,8 +789,8 @@ function playVideos(kind,done,fail){const list=FIN_VIDS[kind];const v=document.c
 function playEnd(kind,fallback,done){playVideos(kind,done,()=>loadFin3d(ok=>{if(!(ok&&FIN3D.play(kind,done)))fallback(done)}))}
 function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;playEnd('victory',victoryAnim,()=>end(true));return}if(!win&&!end.lost){end.lost=1;playEnd('defeat',defeatAnim,()=>end(false));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
  $('#game').classList.add('hidden');const box=document.createElement('section');box.className='end';
- box.innerHTML=win?`<h1 style="color:var(--yel)">Victoire !</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('luke')}<div><div class="who luke">Luke Skywalker</div><div class="say">Dark Vador est vaincu et sa flotte bat en retraite ! Vous avez paré ses attaques et porté le coup final grâce à votre maîtrise de la démarche stratégique. Les données de l'Alliance sont sauvées. Que la force soit avec ${esc(S.team)||'vous'} !</div></div></div><div class="stats"><div><b>${fmt(DURATION-used)}</b>temps restant</div><div><b>${S.hints||0}</b>indices de Yoda</div><div><b>${Math.round((S.pen||0)/60)} min</b>de pénalités</div></div>`
- :`<h1 style="color:var(--red)">Mission échouée</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('vador')}<div><div class="who vador">Dark Vador</div><div class="say">Le temps est écoulé. Le virus Mass Market 66 a effacé toute votre segmentation : désormais, l'Alliance vendra le même vaisseau à toute la galaxie… La puissance du marketing de masse est sans limite !</div></div></div><div class="stats"><div><b>Zone ${['I','II','III','IV','V'][S.z]}</b>atteinte</div><div><b>${S.hints||0}</b>indices de Yoda</div></div>`;
+ box.innerHTML=win?`<h1 style="color:var(--yel)">Victoire !</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('luke')}<div><div class="who luke">Luke Skywalker</div><div class="say">Dark Vador est vaincu et sa flotte bat en retraite ! Vous avez paré ses attaques et porté le coup final grâce à votre maîtrise de la démarche stratégique. Les données de l'Alliance sont sauvées. Que la force soit avec ${esc(S.team)||'vous'} !</div></div></div><div class="stats"><div><b>${fmt(DURATION-used)}</b>temps restant</div><div><b>${S.hints||0}</b>indices de Yoda</div><div><b>${Math.round((S.pen||0)/60)} min</b>de pénalités</div>${S.skips?`<div><b>${S.skips}</b>salle${S.skips>1?'s':''} passée${S.skips>1?'s':''}</div>`:''}</div>`
+ :`<h1 style="color:var(--red)">Mission échouée</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('vador')}<div><div class="who vador">Dark Vador</div><div class="say">Le temps est écoulé. Le virus Mass Market 66 a effacé toute votre segmentation : désormais, l'Alliance vendra le même vaisseau à toute la galaxie… La puissance du marketing de masse est sans limite !</div></div></div><div class="stats"><div><b>Zone ${['I','II','III','IV','V'][S.z]}</b>atteinte</div><div><b>${S.hints||0}</b>indices de Yoda</div>${S.skips?`<div><b>${S.skips}</b>salle${S.skips>1?'s':''} passée${S.skips>1?'s':''}</div>`:''}</div>`;
  box.innerHTML+=`<button id="again">Rejouer</button>`;document.body.append(box);box.querySelector('#again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
 const esc=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
