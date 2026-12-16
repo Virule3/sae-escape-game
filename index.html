@@ -288,6 +288,48 @@ button.locked,button:disabled{opacity:.5;cursor:not-allowed}
 #vic .radar canvas{width:100%;height:100%;display:block}
 #vic .vskip{position:absolute;right:14px;bottom:14px;z-index:2}
 @media(orientation:portrait){#vic .vl{height:min(44vh,90vw);left:-8%;bottom:2%}#vic .vd{width:min(118vw,70vh);right:-28%;bottom:auto;top:12%}#vic .go .vl{transform:translateX(4%)}#vic .go .vd{transform:translateX(-4%) scaleX(-1)}#vic .xb{top:52%!important}}
+/* cinématique de défaite */
+#def{position:fixed;inset:0;z-index:90;background:#000;overflow:hidden;animation:vin .5s}
+#def.out{opacity:0;transition:opacity .7s}
+#def .dfc{position:absolute;inset:0;perspective:900px;background:radial-gradient(ellipse at 50% 40%,#1b2230,#05070b 70%)}
+#def .dlight{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(255,40,40,.35),transparent 60%);animation:alarm .9s infinite}
+@keyframes alarm{50%{opacity:.15}}
+#def .door{position:absolute;left:50%;top:50%;width:min(64vw,52vh);height:min(86vh,110vw);transform:translate(-50%,-50%);transform-origin:50% 100%;display:flex;gap:4px;padding:14px;background:#2a313c;border:6px solid #3d4654;border-radius:18px 18px 4px 4px;box-shadow:0 0 0 12px #161b23,0 30px 80px #000,inset 0 0 40px #000}
+#def .dp{flex:1;position:relative;background:repeating-linear-gradient(180deg,#59626f 0 2px,#4a525e 2px 40px),#4a525e;border:2px solid #20262e;border-radius:6px;box-shadow:inset 0 0 30px rgba(0,0,0,.6);transition:transform .35s}
+#def .dp::after{content:"";position:absolute;left:8%;right:8%;bottom:6%;height:14%;background:repeating-linear-gradient(-45deg,#e8c21a 0 14px,#111 14px 28px);opacity:.85;border-radius:3px}
+#def .dp i{position:absolute;width:10px;height:10px;border-radius:50%;background:#2a3038;box-shadow:inset 1px 1px 2px #8a93a0}
+#def .dp i:nth-child(1){top:6%;left:10%}#def .dp i:nth-child(2){top:6%;right:10%}#def .dp i:nth-child(3){top:48%;left:44%}
+#def .dsign{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font:800 14px "Exo 2";letter-spacing:.2em;color:#ff4d55;text-shadow:0 0 10px #ff3b45}
+#def .hit .door{animation:dhit .35s}
+@keyframes dhit{0%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-50%) translateZ(40px) scale(1.02) rotate(-1deg)}60%{transform:translate(-50%,-50%) translateX(6px)}100%{transform:translate(-50%,-50%)}}
+#def .dfc[data-d="1"] .dp.l{transform:translateZ(18px) rotate(-1deg)}
+#def .dfc[data-d="2"] .dp.l{transform:translateZ(30px) rotate(-3deg) skewY(-2deg)}#def .dfc[data-d="2"] .dp.r{transform:translateZ(14px) rotate(2deg)}
+#def .dfc[data-d="3"] .dp.l{transform:translateZ(46px) rotate(-6deg) skewY(-4deg)}#def .dfc[data-d="3"] .dp.r{transform:translateZ(36px) rotate(5deg) skewY(3deg)}
+#def .burst .door{background:#000;box-shadow:0 0 0 12px #161b23,0 30px 80px #000,inset 0 0 80px #000}
+#def .burst .dp{transition:transform .9s cubic-bezier(.3,.6,.4,1),opacity .9s;opacity:0}
+#def .burst .dp.l{transform:translateZ(500px) translateX(-70%) rotate(-35deg) rotateY(40deg)!important}
+#def .burst .dp.r{transform:translateZ(500px) translateX(70%) rotate(30deg) rotateY(-40deg)!important}
+#def .burst .dsign{animation:alarm .25s infinite}
+#def .ddust{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(180,180,190,.5),transparent 60%)}
+#def .hit .ddust{animation:dust .6s}
+#def .burst .ddust{animation:dust 1.4s}
+@keyframes dust{20%{opacity:1}100%{opacity:0}}
+#def .dflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#def .burst .dflash{animation:dfl .7s}
+@keyframes dfl{10%{opacity:.9}100%{opacity:0}}
+#def .dblk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.2s}
+#def .black .dblk{opacity:1}
+#def .black .dlight{display:none}
+#def .saberz{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) rotate(-8deg);width:16px;height:min(64vh,90vw);opacity:0;transition:opacity .2s}
+#def .lit .saberz{opacity:1}
+#def .hilt{position:absolute;bottom:0;left:0;width:16px;height:18%;border-radius:3px;background:linear-gradient(90deg,#222,#9aa3ad 45%,#333);box-shadow:0 0 18px rgba(255,59,69,.6)}
+#def .blade{position:absolute;bottom:18%;left:2px;width:12px;height:0;border-radius:8px 8px 3px 3px;background:#fff1f2;box-shadow:0 0 8px #ff3b45,0 0 22px #ff3b45,0 0 60px #ff1020,0 0 140px rgba(255,16,32,.7);transition:height .45s cubic-bezier(.2,.9,.3,1)}
+#def .lit .blade{height:82%;animation:hum .12s 1s infinite alternate}
+@keyframes hum{to{box-shadow:0 0 9px #ff3b45,0 0 26px #ff3b45,0 0 70px #ff1020,0 0 160px rgba(255,16,32,.75)}}
+#def .lit .dblk{background:radial-gradient(ellipse at 50% 50%,rgba(120,0,10,.35),#000 55%)}
+#def .dtx{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:800 clamp(22px,4.2vw,44px) "Exo 2";color:var(--red);text-shadow:0 0 18px rgba(255,59,69,.7);padding:0 14px;animation:vin 1.2s}
+#def .dtx:empty{display:none}
+#def .vskip{position:absolute;right:14px;bottom:14px;z-index:2}
 </style>
 </head>
 <body>
@@ -682,7 +724,29 @@ function victoryAnim(done){const v=document.createElement('div');v.id='vic';v.in
   c.fillStyle='#020e08';c.fillRect(0,0,600,600);raf=requestAnimationFrame(frame)});
  at(12400,()=>{sfxFanfare();fin()})}
 
-function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;victoryAnim(()=>end(true));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
+/* ===== cinématique de défaite ===== */
+function sfxThud(){if(!sound)return;try{ac();const t=AC.currentTime+.01;tone('sine',70,35,t,.45,.45);noise(t,.35,.22,'lowpass',900,120);tone('square',140,60,t,.12,.05)}catch(e){}}
+function sfxAlarm(n){if(!sound)return;try{ac();const t=AC.currentTime;for(let i=0;i<n;i++){tone('sawtooth',620,0,t+i*.9,.35,.025);tone('sawtooth',470,0,t+i*.9+.38,.35,.025)}}catch(e){}}
+function sfxBreath(){if(!sound)return;try{ac();const t=AC.currentTime;[0,2.2].forEach(o=>{noise(t+o,1.1,.07,'bandpass',700,500);noise(t+o+1.15,.95,.06,'bandpass',380,300)})}catch(e){}}
+function sfxIgnite(){if(!sound)return;try{ac();const t=AC.currentTime+.01;noise(t,.5,.18,'bandpass',2500,500);tone('sawtooth',300,95,t,.5,.1);
+ const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),e=AC.createGain();o.type='sawtooth';o.frequency.value=90;o2.type='sine';o2.frequency.value=93;lp.type='lowpass';lp.frequency.value=380;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.09,t+.3);e.gain.setValueAtTime(.09,t+3.2);e.gain.linearRampToValueAtTime(0,t+4.2);o.connect(lp);o2.connect(lp);lp.connect(e);e.connect(AC.destination);[o,o2].forEach(x=>{x.start(t);x.stop(t+4.3)})}catch(e){}}
+function defeatAnim(done){const v=document.createElement('div');v.id='def';v.innerHTML=`
+ <div class="dfc"><div class="dlight"></div><div class="door"><div class="dp l"><i></i><i></i><i></i></div><div class="dp r"><i></i><i></i><i></i></div><div class="dsign">SAS 66</div></div><div class="ddust"></div><div class="dflash"></div>
+ <div class="dblk"></div><div class="saberz"><div class="hilt"></div><div class="blade"></div></div><div class="dtx"></div></div>
+ <button class="ghost vskip" type="button">Passer</button>`;document.body.append(v);
+ let over=false;const T=[];const at=(ms,f)=>T.push(setTimeout(()=>{if(!over)f()},ms));
+ const fin=()=>{if(over)return;over=true;T.forEach(clearTimeout);v.classList.add('out');setTimeout(()=>{v.remove();done()},700)};
+ v.querySelector('.vskip').onclick=fin;const sc=v.querySelector('.dfc');
+ sfxAlarm(3);
+ [900,1900,2700].forEach((ms,i)=>at(ms,()=>{sfxThud();sc.classList.remove('hit');void sc.offsetWidth;sc.classList.add('hit');sc.dataset.d=i+1}));
+ at(3500,()=>{sfxBoom(true);sc.classList.add('burst')});
+ at(4300,()=>{sc.classList.add('black')});
+ at(5000,()=>sfxBreath());
+ at(6600,()=>{sfxIgnite();sc.classList.add('lit')});
+ at(8000,()=>{v.querySelector('.dtx').textContent='Dark Vador a repris le vaisseau…'});
+ at(10800,fin)}
+
+function end(win){try{ambient(null)}catch(e){}if(win&&!end.played){end.played=1;victoryAnim(()=>end(true));return}if(!win&&!end.lost){end.lost=1;defeatAnim(()=>end(false));return}const used=Math.round(((win?S.won:S.lost)-S.start)/1000+(S.pen||0));
  $('#game').classList.add('hidden');const box=document.createElement('section');box.className='end';
  box.innerHTML=win?`<h1 style="color:var(--yel)">Victoire !</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('luke')}<div><div class="who luke">Luke Skywalker</div><div class="say">Dark Vador est vaincu et sa flotte bat en retraite ! Vous avez paré ses attaques et porté le coup final grâce à votre maîtrise de la démarche stratégique. Les données de l'Alliance sont sauvées. Que la force soit avec ${esc(S.team)||'vous'} !</div></div></div><div class="stats"><div><b>${fmt(DURATION-used)}</b>temps restant</div><div><b>${S.hints||0}</b>indices de Yoda</div><div><b>${Math.round((S.pen||0)/60)} min</b>de pénalités</div></div>`
  :`<h1 style="color:var(--red)">Mission échouée</h1><div class="dlg" style="max-width:640px;margin:0 auto;text-align:left">${avatar('vador')}<div><div class="who vador">Dark Vador</div><div class="say">Le temps est écoulé. Le virus Mass Market 66 a effacé toute votre segmentation : désormais, l'Alliance vendra le même vaisseau à toute la galaxie… La puissance du marketing de masse est sans limite !</div></div></div><div class="stats"><div><b>Zone ${['I','II','III','IV','V'][S.z]}</b>atteinte</div><div><b>${S.hints||0}</b>indices de Yoda</div></div>`;
