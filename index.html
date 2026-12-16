@@ -353,6 +353,37 @@ button.locked,button:disabled{opacity:.5;cursor:not-allowed}
 #finv .f3t.in{animation:f3t 1s forwards}
 #finv .vskip{position:absolute;right:14px;bottom:14px;z-index:3}
 #finv .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:20px;padding:16px 26px}
+/* nouvelles énigmes */
+.swl{display:flex;flex-direction:column;gap:8px}
+.swr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.swr p{margin:0;font-size:15px}
+.sw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:190px;border:1px solid var(--line);border-radius:22px;background:#071020;overflow:hidden;cursor:pointer;user-select:none}
+.sw span{position:relative;z-index:1;text-align:center;font:600 12px "Exo 2",sans-serif;padding:9px 2px;color:var(--dim);transition:color .2s}
+.sw i{position:absolute;top:2px;bottom:2px;width:calc(50% - 4px);left:2px;border-radius:20px;background:transparent;transition:left .25s,background .25s,box-shadow .25s}
+.sw[data-v="D"] i{left:2px;background:#ffb02e;box-shadow:0 0 12px #ffb02e88}.sw[data-v="D"] span:first-of-type{color:#1a1100}
+.sw[data-v="A"] i{left:calc(50% + 2px);background:var(--holo);box-shadow:0 0 12px #56d4ff88}.sw[data-v="A"] span:last-of-type{color:#001a24}
+@media(max-width:560px){.swr{grid-template-columns:1fr}.sw{width:100%}}
+.gen{display:flex;flex-direction:column;gap:10px}
+.genr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+.genr .gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.genr .gh b{font:700 22px "Exo 2",sans-serif;color:var(--yel);min-width:64px;text-align:right}
+.genr .gc{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin-top:6px}
+.genr .gc button{min-height:40px;padding:0;font-size:20px}
+.genr input[type=range]{width:100%;min-height:0;padding:0;accent-color:var(--yel);background:none;border:0}
+.ord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ord button{position:relative;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:64px;padding:10px 12px 10px 46px;font-size:15px}
+.ord button::before{content:attr(data-n);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px dashed var(--dim);display:grid;place-items:center;font:700 14px "Exo 2";color:var(--yel)}
+.ord button.on{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel) inset}.ord button.on::before{border:0;background:var(--yel);color:#000}
+@media(max-width:560px){.ord{grid-template-columns:1fr}}
+.wires{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:64px;row-gap:8px;user-select:none;touch-action:none}
+.wires svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires .col{display:flex;flex-direction:column;gap:8px;justify-content:space-around}
+.wires .t{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px 10px;font-size:14px;min-height:48px;text-align:left;cursor:pointer}
+.wires .L .t{font:700 15px "Exo 2",sans-serif}
+.wires .t::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translateY(-50%);background:#071020;border:2px solid var(--dim)}
+.wires .L .t::after{right:-8px}.wires .R .t::after{left:-8px}.wires .R .t{padding-left:16px}
+.wires .t.sel{border-color:var(--yel)}.wires .t.sel::after,.wires .t.cx::after{background:var(--yel);border-color:var(--yel)}
+@media(max-width:560px){.wires{column-gap:34px}.wires .t{font-size:13px;padding:7px 8px}.wires .L .t{font-size:13px}}
 </style>
 </head>
 <body>
@@ -418,23 +449,23 @@ let AC=null;
 const ZONES=[
  {name:'Extérieur du vaisseau',scene:'z1',
   intro:[['luke',"Nous sommes devant le sas d'entrée du vaisseau de Dark Vador. Le panneau de contrôle est verrouillé par un cryptage basé sur les fondements de la segmentation. Décodez les trois phrases pour obtenir le code de la porte et entrer !"]],
-  obj:"Décodez le panneau de contrôle, puis entrez le code à 3 chiffres sur le sas.",
-  spots:[['p1',72,32,'Panneau de contrôle']],
+  obj:"Décodez le panneau de contrôle et le terminal d'approche, puis entrez le code à 3 chiffres sur le sas.",
+  spots:[['p1',72,32,'Panneau de contrôle'],['p11',20,30,"Terminal d'approche"]],
   lock:{x:44,y:47,label:"Sas d'entrée",code:'428',len:3,q:"Entrez les trois chiffres obtenus, dans l'ordre des phrases.",hint:"Les chiffres des trois phrases, dans l'ordre, tu taperas."}},
  {name:'Salle de tri des données',scene:'z2',
   intro:[['luke',"Nous sommes à l'intérieur ! Le virus a mélangé toutes les informations volées sur nos clients : leurs planètes, leurs habitudes d'achat, leurs motivations… Triez tout ça pour déverrouiller l'accès au centre des archives !"]],
-  obj:"Résolvez les 4 terminaux. Le dernier donne les chiffres du cadenas.",
-  spots:[['p2',14,50,'Fiches mélangées'],['p3',72,48,'Message audio'],['p4',50,44,'Grille corrompue'],['p5',50,68,'Objectifs de mission']],
+  obj:"Résolvez les 5 terminaux. Les « Objectifs de mission » donnent les chiffres du cadenas.",
+  spots:[['p2',14,50,'Fiches mélangées'],['p3',72,48,'Message audio'],['p4',50,44,'Grille corrompue'],['p5',50,68,'Objectifs de mission'],['p12',30,24,'Scanner générationnel']],
   lock:{x:89,y:40,label:'Porte des archives',code:'531',len:3,q:"Insérez les 3 numéros des vrais objectifs, dans l'ordre décroissant.",hint:"Du plus grand au plus petit, les numéros des vrais objectifs tu rangeras."}},
  {name:'Centre des archives',scene:'z3',
   intro:[['luke',"Bien joué ! Nous voici dans le Centre des Archives de Vador. C'est ici que sont stockées les stratégies commerciales et la clé antivirus qui permettra de neutraliser le programme malveillant. Fouillez la salle !"]],
-  obj:"Fouillez les 3 zones de la salle pour obtenir la clé antivirus.",
-  spots:[['p6',87,60,'Dossiers stratégies'],['p7',9,45,'Coin sombre'],['p8',35,30,'Témoignages clients']],
+  obj:"Fouillez les 4 zones de la salle pour obtenir la clé antivirus.",
+  spots:[['p6',87,60,'Dossiers stratégies'],['p7',9,45,'Coin sombre'],['p8',35,30,'Témoignages clients'],['p13',65,40,'Plan de bataille']],
   lock:{x:49,y:82,label:'Coffre antivirus',code:'15',len:2,q:"Le code est le nombre de lettres de votre dernière réponse (témoignages clients).",hint:"Compte les lettres du critère trouvé dans les témoignages, tu dois."}},
  {name:'Centre des données impérial',scene:'z4',
   intro:[['luke',"Nous sommes dans le Centre des Données Impérial ! Le serveur du virus est juste devant nous. Pour insérer la clé antivirus et récupérer nos fichiers clients, il faut un code à 4 chiffres. Reconstituez le persona effacé et réparez le fichier des planètes !"]],
-  obj:"Chaque énigme donne 2 chiffres. Assemblez-les dans le serveur du virus.",
-  spots:[['p9',17,58,'Dossier holographique'],['p10',86,54,'Fichier des planètes']],
+  obj:"Rétablissez le courant (câblage du mix), puis reconstituez le persona et le fichier des planètes : chacun donne 2 chiffres pour le serveur du virus.",
+  spots:[['p9',17,58,'Dossier holographique'],['p10',86,54,'Fichier des planètes'],['p14',62,72,'Câblage du mix']],
   lock:{x:50,y:30,label:'Serveur du virus',code:'5729',len:4,q:"Insérez la clé antivirus : les 2 chiffres du persona, puis les 2 chiffres des planètes.",hint:"D'abord le persona, ensuite les planètes. Quatre chiffres, la clé fera."}},
  {name:'Base rebelle : attaque finale',scene:'z5',
   intro:[['vador',"Vous avez détruit mon virus, Skywalker, mais vous ne m'échapperez pas ! Ma flotte encercle votre base. Vos données m'appartiendront… à moins que vous ne me battiez en duel. Prouvez-moi que vous maîtrisez vraiment la segmentation !"],['luke',"Équipe, c'est le combat final ! Vador va nous attaquer avec tout ce que nous avons appris. Chaque bonne réponse pare son attaque et lui fait perdre des points de vie : enchaînez les bonnes réponses pour faire des combos ! Nous avons 30 secondes par attaque et seulement 3 boucliers. Quand il sera à terre, il faudra porter le coup final."]],
@@ -613,6 +644,59 @@ P.p10={title:'Fichier des planètes',hints:["Deux segments : commerçants et mil
   stepper(b,'p10',PL.map(p=>({html:`<p class="dq">Dans quel segment classer <b>${p[0]}</b> ?</p>${opt('r',[N.C,N.M])}`,check:b=>picked(b,'r')===N[p[5]],ko:'Mauvais segment.'})),
    {intro:`<p class="q yq">Fichier client retrouvé, mais corrompu ! Classez les planètes une par une : <b>petit commerçant</b> ou <b>puissance militaire</b>.</p>`,
     recap:i=>table(i),done:()=>reward('Fichier réparé ! Fin de la clé antivirus :','29')})}};
+/* ===== nouvelles énigmes (une par salle) ===== */
+const shuf=(a,seed)=>{a=[...a];let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pzFail=(b,t)=>{const m=b.querySelector('#m');m.className='msg ko';m.textContent=t+` (−${ERR_PEN} s)`;beep(false);pen(ERR_PEN);lockBtn(b.querySelector('#v'),4)};
+const pzWin=(b,t)=>{const m=b.querySelector('#m');m.className='msg ok';m.innerHTML=t};
+
+/* Salle I : interrupteurs descendante / ascendante */
+P.p11={title:"Terminal d'approche",hints:["Deux chemins, il existe : partir du marché entier pour le couper, ou partir des individus pour les regrouper.","Objectif, mesurable, très utilisée : la descendante, c'est. Qualitatif, activités et opinions : l'ascendante.","Difficile à compter, ce qui est qualitatif… la limite de l'ascendante, celle-ci est."],
+ render(b,done){const L=[["Part de toute la population pour la diviser en sous-ensembles homogènes.","D"],["Regroupe des individus qui partagent les mêmes activités, intérêts et opinions.","A"],["C'est la méthode la plus utilisée.","D"],["Sa limite : il est difficile de mesurer le nombre d'individus.","A"],["Repose sur des critères objectifs : les segments sont mesurables et clairement définis.","D"],["Ses critères qualitatifs sont plus pertinents et expliquent mieux les comportements.","A"]];
+  b.innerHTML=`<p class="q yq">Le terminal d'approche du vaisseau ne s'ouvre qu'aux pilotes qui connaissent les deux approches de la segmentation. Basculez chaque interrupteur vers la bonne approche, puis lancez la vérification.</p><div class="swl">${L.map((l,i)=>`<div class="swr"><p>${l[0]}</p><div class="sw" data-i="${i}" data-v="${done?l[1]:''}" role="switch" tabindex="0" aria-label="Approche"><i></i><span>Descendante</span><span>Ascendante</span></div></div>`).join('')}</div><div class="row"><button id="v">Vérifier les interrupteurs</button></div><div class="msg" id="m"></div>`;
+  b.querySelectorAll('.sw').forEach(s=>{const t=v=>{s.dataset.v=v;sfx('click')};s.onclick=e=>{const r=s.getBoundingClientRect();const x=(e.clientX||r.left)-r.left;t(e.clientX?(x<r.width/2?'D':'A'):(s.dataset.v==='D'?'A':'D'))};s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t(s.dataset.v==='D'?'A':'D')}}});
+  if(done)pzWin(b,'Terminal déverrouillé.');
+  b.querySelector('#v').onclick=()=>{const sw=[...b.querySelectorAll('.sw')];if(sw.some(s=>!s.dataset.v))return pzFail(b,'Tous les interrupteurs doivent être basculés.');const ok=sw.filter(s=>s.dataset.v===L[+s.dataset.i][1]).length;
+   if(ok===L.length){pzWin(b,'Terminal déverrouillé : approches maîtrisées !');solve('p11');sfx('solve')}else pzFail(b,`${ok} interrupteur${ok>1?'s':''} sur ${L.length} bien placé${ok>1?'s':''}.`)}}};
+
+/* Salle II : curseurs du scanner générationnel */
+P.p12={title:'Scanner générationnel',hints:["La date de naissance qui ouvre chaque génération, régler tu dois. Celle du début, pas celle de la fin.","Les boomers, juste après la guerre ils naissent : 1946. Les X, en 1965 ils commencent.","Les millennials (Y) : 1977. Les digital natives (Z) : à partir de 1998."],
+ render(b,done){const G=[["Génération Z (digital natives)",1998],["Génération Y (millennials)",1977],["Génération X",1965],["Baby-boomers",1946]];const MIN=1940,MAX=2005,START=[1972,1990,1955,1980];
+  b.innerHTML=`<p class="q yq">Le scanner des clients est déréglé : il ne reconnaît plus les générations. Réglez chaque curseur sur <b>la première année de naissance</b> de la génération, puis recalibrez.</p><div class="gen">${G.map((g,i)=>`<div class="genr"><div class="gh"><span>${g[0]} : nés à partir de</span><b id="y${i}">${done?g[1]:START[i]}</b></div><div class="gc"><button class="ghost" data-d="-1" data-i="${i}" aria-label="moins un an">−</button><input type="range" min="${MIN}" max="${MAX}" step="1" value="${done?g[1]:START[i]}" data-i="${i}" aria-label="${g[0]}"><button class="ghost" data-d="1" data-i="${i}" aria-label="plus un an">+</button></div></div>`).join('')}</div><div class="row"><button id="v">Recalibrer le scanner</button></div><div class="msg" id="m"></div>`;
+  const R=[...b.querySelectorAll('input[type=range]')];const upd=i=>b.querySelector('#y'+i).textContent=R[i].value;
+  R.forEach((r,i)=>r.oninput=()=>upd(i));b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const r=R[+x.dataset.i];r.value=Math.min(MAX,Math.max(MIN,+r.value+ +x.dataset.d));upd(+x.dataset.i)});
+  if(done)pzWin(b,'Scanner recalibré.');
+  b.querySelector('#v').onclick=()=>{const ok=R.filter((r,i)=>+r.value===G[i][1]).length;if(ok===G.length){pzWin(b,'Scanner recalibré : les générations sont reconnues !');solve('p12');sfx('solve')}else pzFail(b,`${ok} génération${ok>1?'s':''} sur ${G.length} correctement réglée${ok>1?'s':''}.`)}}};
+
+/* Salle III : remettre le plan de bataille dans l'ordre */
+P.p13={title:'Plan de bataille',hints:["Quatre étapes, dans ton cours il y a. Deux ordres, des pièges ils sont.","D'abord, comment découper : les critères. Ensuite, qui viser.","Agir, puis mesurer : les actions opérationnelles, puis le suivi des résultats."],
+ render(b,done){const S4=["Choisir les critères discriminants","Évaluer les segments et choisir la cible","Choisir les actions opérationnelles","Suivre et analyser les résultats (taux de pénétration)"];const DEC=["Envoyer le même message à toute la galaxie","Supprimer le fichier clients une fois l'offre lancée"];
+  const cards=shuf([...S4.map((t,i)=>({t,k:i})),...DEC.map(t=>({t,k:-1}))],11);let seq=done?S4.map((_,i)=>cards.findIndex(c=>c.k===i)):[];
+  b.innerHTML=`<p class="q yq">Le plan de bataille commercial de l'Alliance a été découpé en morceaux. Touchez les ordres <b>dans l'ordre de la méthode</b>. Attention : deux ordres sont des pièges de l'Empire. Touchez un ordre numéroté pour l'annuler.</p><div class="ord">${cards.map((c,i)=>`<button type="button" data-i="${i}" data-n="">${c.t}</button>`).join('')}</div><div class="row"><button class="ghost" id="rz">Tout effacer</button><button id="v">Transmettre le plan</button></div><div class="msg" id="m"></div>`;
+  const paint=()=>b.querySelectorAll('.ord button').forEach(x=>{const p=seq.indexOf(+x.dataset.i);x.dataset.n=p<0?'':p+1;x.classList.toggle('on',p>=0)});paint();
+  b.querySelectorAll('.ord button').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,p=seq.indexOf(i);if(p>=0)seq.splice(p,1);else if(seq.length<4)seq.push(i);sfx('click');paint()});
+  b.querySelector('#rz').onclick=()=>{seq=[];paint()};
+  if(done)pzWin(b,'Plan transmis.');
+  b.querySelector('#v').onclick=()=>{if(seq.length<4)return pzFail(b,'Il faut choisir 4 ordres.');const ok=seq.filter((i,p)=>cards[i].k===p).length;if(ok===4){pzWin(b,'Plan de bataille transmis : la méthode est respectée !');solve('p13');sfx('solve')}else pzFail(b,`${ok} ordre${ok>1?'s':''} sur 4 à la bonne place.`)}}};
+
+/* Salle IV : câbler le marketing mix */
+P.p14={title:'Câblage du mix',hints:["Une cible de luxe, petite et fortunée. Chaque action, cohérente avec elle doit être.","Rare et cher, le chasseur est. Partout le vendre, ni le brader, il ne faut. Deux câbles pièges, il y a.","Le produit : ses caractéristiques. La distribution : un circuit exclusif. La communication : message, ton et média."],
+ render(b,done){const L=["Produit","Prix","Distribution","Communication"];const R=[["Chasseur en série limitée numérotée, finitions en or",0],["Tarif premium, sans aucune promotion",1],["Vendu uniquement dans trois concessions de prestige",2],["Message élégant, ton exclusif, publicités dans les revues des seigneurs",3],["Vendu dans tous les supermarchés de la galaxie",-1],["Prix cassés toute l'année",-1]];
+  const RR=shuf(R.map((r,i)=>({t:r[0],k:r[1],i})),5);let W={};if(done)L.forEach((_,k)=>W[k]=RR.findIndex(r=>r.k===k));let pick=null;
+  b.innerHTML=`<p class="q yq">L'Alliance lance un chasseur de luxe pour une <b>niche de seigneurs fortunés</b>. Le marketing mix doit être cohérent avec cette cible. Reliez chaque élément du mix à la bonne action : touchez un élément à gauche, puis une action à droite (ou glissez le câble).</p><div class="wires" id="wr"><svg id="sv"></svg><div class="col L">${L.map((l,k)=>`<button type="button" class="t" data-l="${k}">${l}</button>`).join('')}</div><div class="col R">${RR.map((r,j)=>`<button type="button" class="t" data-r="${j}">${r.t}</button>`).join('')}</div></div><div class="row"><button class="ghost" id="rz">Débrancher tout</button><button id="v">Mettre sous tension</button></div><div class="msg" id="m"></div>`;
+  const wr=b.querySelector('#wr'),sv=b.querySelector('#sv');const COL=['#ffe81f','#56d4ff','#5dffa8','#ff8a3d'];
+  const pt=(el,side)=>{const a=wr.getBoundingClientRect(),r=el.getBoundingClientRect();return[side?r.left-a.left:r.right-a.left,r.top-a.top+r.height/2]};
+  const draw=()=>{if(!wr.isConnected)return;let h='';b.querySelectorAll('.t').forEach(t=>t.classList.remove('cx','sel'));for(const k in W){const l=b.querySelector(`[data-l="${k}"]`),r=b.querySelector(`[data-r="${W[k]}"]`);const [x1,y1]=pt(l,0),[x2,y2]=pt(r,1);const mx=(x1+x2)/2;h+=`<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" stroke="${COL[k]}" stroke-width="4" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${COL[k]})"/>`;l.classList.add('cx');r.classList.add('cx')}if(pick!==null)b.querySelector(`[data-l="${pick}"]`).classList.add('sel');sv.innerHTML=h};
+  const link=(k,j)=>{for(const x in W)if(W[x]===j)delete W[x];W[k]=j;pick=null;sfx('click');draw()};
+  b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{const k=+x.dataset.l;if(pick===k){pick=null;delete W[k]}else pick=k;sfx('click');draw()});
+  b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const j=+x.dataset.r;if(pick!==null)link(pick,j);else{for(const k in W)if(W[k]===j)delete W[k];draw()}});
+  let dragK=null;wr.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-l]');if(t){dragK=+t.dataset.l}});
+  wr.addEventListener('pointerup',e=>{if(dragK===null)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-r]');const k=dragK;dragK=null;if(t){link(k,+t.dataset.r);wr.dataset.skip='1';setTimeout(()=>delete wr.dataset.skip,0)}});
+  wr.addEventListener('click',e=>{if(wr.dataset.skip){e.stopPropagation();e.preventDefault()}},true);
+  requestAnimationFrame(draw);setTimeout(draw,300);const ro=new ResizeObserver(draw);ro.observe(wr);
+  b.querySelector('#rz').onclick=()=>{W={};pick=null;draw()};
+  if(done)pzWin(b,'Mix cohérent : courant rétabli.');
+  b.querySelector('#v').onclick=()=>{if(Object.keys(W).length<4)return pzFail(b,'Les 4 éléments du mix doivent être câblés.');const ok=L.filter((_,k)=>RR[W[k]]&&RR[W[k]].k===k).length;if(ok===4){pzWin(b,'Courant rétabli : le mix est cohérent avec la cible !');solve('p14');sfx('solve')}else pzFail(b,`${ok} câble${ok>1?'s':''} sur 4 correct${ok>1?'s':''}.`)}}};
+
 /* ===== BOSS FINAL : DUEL CONTRE VADOR ===== */
 const QT=30; // secondes par question
 const DUEL=[
